@@ -1,6 +1,6 @@
+import { ChatBedrockConverse } from "@langchain/aws";
 import { HumanMessage, ToolMessage } from "@langchain/core/messages";
 import { tool } from "@langchain/core/tools";
-import { ChatOpenAI } from "@langchain/openai";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 import { MongoDBSaver } from "@langchain/langgraph-checkpoint-mongodb";
 import { ObjectId } from "mongodb";
@@ -11,21 +11,27 @@ import { DATABASE_NAME, getClient } from "@/lib/db";
 import { webSearch } from "@/lib/search";
 import { extractMemories } from "@/lib/extraction";
 
-const doReady = Boolean(
-  env.DO_MODEL_ACCESS_KEY && env.CHAT_MODEL && env.EXTRACTION_MODEL,
+const bedrockReady = Boolean(
+  env.AWS_ACCESS_KEY_ID &&
+  env.AWS_SECRET_ACCESS_KEY &&
+  env.CHAT_MODEL &&
+  env.EXTRACTION_MODEL,
 );
 const mongoReady = Boolean(env.MONGODB_URI);
 const tavilyReady = Boolean(env.TAVILY_API_KEY);
 const model = () =>
-  new ChatOpenAI({
+  new ChatBedrockConverse({
     model: requiredEnv("CHAT_MODEL"),
-    apiKey: requiredEnv("DO_MODEL_ACCESS_KEY"),
-    configuration: { baseURL: env.DO_INFERENCE_BASE_URL },
+    region: env.AWS_REGION,
+    credentials: {
+      accessKeyId: requiredEnv("AWS_ACCESS_KEY_ID"),
+      secretAccessKey: requiredEnv("AWS_SECRET_ACCESS_KEY"),
+    },
     temperature: 0,
     streaming: true,
   });
 
-describe.skipIf(!doReady)("DigitalOcean inference integration", () => {
+describe.skipIf(!bedrockReady)("AWS Bedrock integration", () => {
   it("returns extraction output through structured output", async () => {
     const result = await extractMemories(
       "Human: Remember that I prefer TypeScript.",
@@ -77,9 +83,7 @@ describe.skipIf(!doReady)("DigitalOcean inference integration", () => {
             content: await lookup.invoke(next.args as { query: string }),
           }),
         );
-      followup = await model()
-        .bindTools([lookup], { tool_choice: "none" })
-        .invoke(history);
+      followup = await model().invoke(history);
     }
     expect(followup.text.length).toBeGreaterThan(0);
     expect(followup.text).toMatch(/MongoDB|Atlas/i);

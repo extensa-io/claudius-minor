@@ -6,7 +6,10 @@ import { persistCandidate } from "@/lib/persistence";
 import { ensureVectorIndex } from "../../scripts/spikes/atlas-common";
 
 const enabled =
-  env.MONGODB_URI && env.DO_MODEL_ACCESS_KEY && env.EXTRACTION_MODEL;
+  env.MONGODB_URI &&
+  env.AWS_ACCESS_KEY_ID &&
+  env.AWS_SECRET_ACCESS_KEY &&
+  env.EXTRACTION_MODEL;
 describe.skipIf(!enabled)("memory persistence flow", () => {
   it("deduplicates paraphrases, replaces changed cities, and preserves compatible facts", async () => {
     const userId = new ObjectId();

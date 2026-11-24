@@ -11,20 +11,19 @@ vi.mock("@/lib/checkpointer", () => ({
   getCheckpointer: async () => new MemorySaver(),
 }));
 vi.mock("@/lib/env", () => ({
-  env: { DO_INFERENCE_BASE_URL: "http://unused" },
+  env: { AWS_REGION: "us-east-1" },
   requiredEnv: () => "test-only",
 }));
 vi.mock("@/lib/search", () => ({ webSearch: mocks.search }));
-vi.mock("@langchain/openai", () => ({
-  ChatOpenAI: class {
+vi.mock("@/lib/model", () => ({
+  buildChatModel: () => ({
     bindTools(...args: unknown[]) {
       mocks.bind(...args);
-      return this;
-    }
-    invoke = mocks.invoke;
-  },
+      return { invoke: mocks.invoke };
+    },
+    invoke: mocks.invoke,
+  }),
 }));
-
 const toolsEnabled = true;
 
 beforeEach(() => {

@@ -1,6 +1,6 @@
 # Claudius Minor
 
-Claudius Minor is a small chat agent with an open-weight model, durable conversations, web search, and long-term personal memory. MongoDB Atlas stores the whole backend, including agent checkpoints and memories. Atlas Automated Embedding powers semantic memory search with Voyage `voyage-4` without adding embedding code or an embedding SDK to the app.
+Claudius Minor is a small chat agent with Claude models, durable conversations, web search, and long-term personal memory. It runs on Vercel and uses MongoDB Atlas for the application backend, graph checkpoints, memory records, and vector retrieval. Atlas Automated Embedding powers semantic memory search with Voyage `voyage-4` without adding embedding code or an embedding SDK to the app.
 
 The core idea is this: MongoDB as your agent's entire backend, from vector store to memory management system.
 
@@ -8,42 +8,44 @@ The core idea is this: MongoDB as your agent's entire backend, from vector store
 
 ```mermaid
 flowchart LR
-  Browser[Next.js chat and persona switcher] --> API[Next.js route handlers]
+  Browser[Next.js chat and persona switcher] --> API[Next.js route handlers on Vercel]
   API --> Graph[LangGraph agent]
-  Graph --> Model[DigitalOcean gpt-oss]
+  Graph --> Model[AWS Bedrock Claude models]
   Graph --> Tavily[Tavily web search]
   Graph --> Atlas[(MongoDB Atlas)]
   Atlas --> Checkpoints[MongoDBSaver checkpoints]
   Atlas --> Memories[Memories with Atlas Automated Embedding]
   Memories --> Recall[Profile and relevant recall]
   API --> Extraction[Background memory extraction]
+  Extraction --> Model
   Extraction --> Atlas
 ```
 
 ## Prerequisites
 
 - Node.js 22 or newer and pnpm
-- A free MongoDB Atlas M0 cluster with an Atlas Vector Search index capability
-- A DigitalOcean model access key for Serverless Inference
-- A free Tavily API key
+- A MongoDB Atlas cluster with Atlas Vector Search and Automated Embedding
+- AWS credentials with permission to invoke Claude models through Amazon Bedrock
+- A Tavily API key
 
 ## Run locally
 
 1. Install packages with `pnpm install`.
-2. Copy `.env.example` to `.env`, add credentials, run `pnpm spike:do-model-list`, then set `CHAT_MODEL` and `EXTRACTION_MODEL` to the exact IDs returned by the endpoint.
+2. Copy `.env.example` to `.env` and add MongoDB, AWS, and Tavily credentials. Set `CHAT_MODEL` and `EXTRACTION_MODEL` to Bedrock Claude model IDs available in your AWS region.
 3. Allow Atlas network access from your development machine.
 4. Create collections, indexes, vector index, and personas with `pnpm db:setup`.
-5. Start the app with `pnpm dev` and open `http://localhost:3000`.
+5. Optionally verify model access with `pnpm spike:bedrock-chat` and `pnpm spike:bedrock-tools`.
+6. Start the app with `pnpm dev` and open `http://localhost:3000`.
 
 Use the persona switcher to choose Angela, Betty, or Caroline. The cookie is an instructional user switcher, not authentication.
 
 ## Deploy
 
-DigitalOcean App Platform accepts the spec in `.do/app.yaml` or the Deploy to DigitalOcean template in `.do/deploy.template.yaml`. Add the environment values as app secrets. Atlas network access must allow `0.0.0.0/0` for App Platform. That broad access is a deployment limitation, not recommended for a production release.
+Deploy the Next.js app to Vercel and configure the variables from `.env.example` in the Vercel project settings. Configure MongoDB Atlas network access for the deployment's outbound connections. Use the Vercel-provided outbound IP feature or an appropriate Atlas network access rule for your plan and deployment setup.
 
 ## Presenter access
 
-Set `APP_ACCESS_CODE` as a runtime **SECRET** on the `web` service before deploying. Generate a high-entropy code with `openssl rand -hex 24`. Production rejects all API requests when the code is missing or blank. Any nonblank length is accepted, but a long random code is recommended for a publicly hosted app. Local development permits access without a configured code.
+Set `APP_ACCESS_CODE` as a runtime **SECRET** on the Vercel project before deploying. Generate a high-entropy code with `openssl rand -hex 24`. Production rejects all API requests when the code is missing or blank. Any nonblank length is accepted, but a long random code is recommended for a publicly hosted app. Local development permits access without a configured code.
 
 Enter the code on the homepage to open the demo. The browser keeps it only in React memory and sends it in the `x-access-code` header on every API request, including streaming chat. It never stores the code in a cookie, URL, local storage, or session storage. Reloading the page or clicking **Lock demo** requires entering it again. The existing persona cookie still selects Angela, Betty, or Caroline; it does not grant API access.
 
@@ -53,13 +55,13 @@ Keep the code private and enter it off-screen before presenting. Anyone who know
 
 ### Demo safeguards
 
-Set `DEMO_CHAT_ENABLED=false` on the deployment and redeploy to stop new chat requests. Reset and reads remain available. Stop the app entirely for an immediate emergency shutdown. Configure provider quotas or spending controls separately where supported; billing alerts alone do not stop requests.
+Set `DEMO_CHAT_ENABLED=false` on the deployment and redeploy to stop new chat requests. Reset and reads remain available. Stop the Vercel project deployment for an immediate emergency shutdown. Configure AWS budgets, Bedrock quotas, and provider controls separately where supported; billing alerts alone do not stop requests.
 
 Each chat input allows 4,000 characters. Inference uses at most 24 recent messages and 24,000 serialized content characters, keeping complete turns rather than orphan tool results. Chat output allows 1,024 tokens per invocation, extraction 2,048, and relation comparison 1,024. Extraction allows at most five candidates per turn. Chat has a 120-second graph deadline and bounded inference retries and timeouts. Full transcripts remain in checkpoints.
 
-The exclusive operation lock deliberately does not expire. A paused worker must not resume writing after another worker resets its data. If a process crashes while holding it, stop **every** app instance, then run `CONFIRM_DEMO_STOPPED=yes pnpm demo:unlock` using that deployment's MongoDB credentials before restarting. Never clear the lock while workers are running. Run `pnpm db:setup` to add the usage-counter TTL index; the lock and counters otherwise work without setup.
+The exclusive operation lock deliberately does not expire. A paused worker must not resume writing after another worker resets its data. If a process crashes while holding it, stop all app instances, then run `CONFIRM_DEMO_STOPPED=yes pnpm demo:unlock` using the deployment's MongoDB credentials before restarting. Never clear the lock while workers are running. Run `pnpm db:setup` to add the usage-counter TTL index; the lock and counters otherwise work without setup.
 
-Run `pnpm verify:live` with `APP_URL`, `APP_ACCESS_CODE`, and the matching `MONGODB_URI` to check deployment memory extraction, vector indexing, fresh-conversation recall, and supersession lineage. It creates marked synthetic project memories and removes only its own conversations and memories afterward. It uses real inference credits and must run when no presenter chat is active.
+Run `pnpm verify:live` with `APP_URL`, `APP_ACCESS_CODE`, and the matching `MONGODB_URI` to check deployment memory extraction, vector indexing, fresh-conversation recall, and supersession lineage. It creates marked synthetic project memories and removes only its own conversations and memories afterward. It uses real Bedrock inference credits and must run when no presenter chat is active.
 
 For scripted API checks, include `x-access-code` in each request. Do not commit a populated code or use a `NEXT_PUBLIC_` variable.
 
@@ -73,16 +75,16 @@ pnpm db:reset
 
 The hosted and local apps can stay running. Reset acquires the same exclusive operation lock as chat and extraction; if an operation is active, it refuses without deleting anything. Wait for completion and retry. It never removes another worker's lock. A stale crash lock still requires the documented `demo:unlock` recovery.
 
-Personas, collections, and indexes are preserved. No `pnpm db:setup` is needed afterward. Refresh open app tabs after reset; vector-search visibility may briefly lag behind deletions. The deletion is irreversible and may be partial if the database fails during cleanup. The command uses the app's `DATABASE_NAME` constant, not the database suffix in the connection URI. This script is included in `main` and every rebuilt walkthrough checkpoint.
+Personas, collections, and indexes are preserved. No `pnpm db:setup` is needed afterward. Refresh open app tabs after reset; vector-search visibility may briefly lag behind deletions. The deletion is irreversible and may be partial if the database fails during cleanup. The command uses the app's `DATABASE_NAME` constant, not the database suffix in the connection URI. This script is included in `main` and every rebuilt checkpoint.
 
 ## Livestream slides
 
-The HTML presentation lives in this repository under `public/presentation/` and is hosted alongside the app in the same deployment. No separate slide hosting service is needed. The 24-slide deck follows the five coding steps, previews the skill badge and session resources immediately after the personal introduction, repeats the badge QR code at the end, and closes with a Thank You slide.
+The HTML presentation lives in this repository under `public/presentation/` and is hosted alongside the app in the same Vercel deployment. No separate slide hosting service is needed. The 24-slide deck follows the five coding steps, previews the skill badge and session resources immediately after the personal introduction, repeats the badge QR code at the end, and closes with a Thank You slide.
 
 ### Open the slides
 
 - **Locally:** run `pnpm dev`, then open [localhost:3000/slides](http://localhost:3000/slides).
-- **Hosted:** append `/slides` to the deployed app's URL.
+- **Hosted:** append `/slides` to the deployed Vercel app URL.
 - `/slides` redirects to `/presentation/index.html`, the standalone Reveal.js deck. Its scripts, fonts, and images are bundled locally; viewing it does not require database or inference credentials.
 
 ### Present
@@ -105,14 +107,14 @@ See [PRESENTATION-GUIDE.md](.assets/PRESENTATION-GUIDE.md) for deck maintenance,
 
 See [LIVESTREAM-GUIDE.md](.assets/LIVESTREAM-GUIDE.md) for the event runbook: isolated local setup, service preflight, prepared checkpoint commands, demos, timing, and recovery. The walkthrough shows a diff, loads the next tag, and demonstrates its behavior; it requires no live typing or deployment between steps.
 
-The rebuilt tags `start`, `step-1`, `step-2`, `step-3`, `step-4`, `step-5`, and `final` retain the completed app's UI, scripts, credential validation, and safeguards. `start` has streamed chat but no tools or live web access. Conversation headers and messages stay in process memory, not MongoDB; server restart clears both. Step 1 adds web search; Step 2 persists conversation headers and graph state in MongoDB; Steps 3–5 add extraction, recall, and supersession. `step-5` and `final` match the reference `main` file tree. The introduction contrasts learned model knowledge with current evidence; a wrong answer is possible, not guaranteed. Rehearse and verify sources before the event.
+The existing `start`, `step-1`, `step-2`, `step-3`, `step-4`, `step-5`, and `final` tags predate the Vercel and Bedrock migration and still contain DigitalOcean model code. Rebuild them from the migrated `main` before using the livestream checkpoint walkthrough. The intended sequence starts with streamed chat but no tools or live web access, then adds search, durable state, extraction, recall, and supersession. The introduction contrasts learned model knowledge with current evidence; a wrong answer is possible, not guaranteed. Rehearse and verify sources before the event.
 
 ## Known limitations
 
 - Atlas Automated Embedding is asynchronous. A recently written memory may not appear in vector search immediately.
 - Two similar memories extracted in the same batch cannot find one another through vector search before the index processes them.
 - The cookie persona switcher demonstrates isolation but does not provide authentication.
-- DigitalOcean App Platform needs Atlas network access `0.0.0.0/0` in this setup.
+- Vercel-to-Atlas connectivity depends on the configured Vercel outbound networking and Atlas access rules.
 - Semantic similarity selects related memories; a structured model comparison decides whether facts duplicate, replace, or coexist. This adds inference cost to memory writes.
 
 ## Claudius article series

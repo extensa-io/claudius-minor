@@ -1,7 +1,7 @@
-import { ChatOpenAI } from "@langchain/openai";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { z } from "zod";
-import { env, requiredEnv } from "@/lib/env";
+import { requiredEnv } from "@/lib/env";
+import { buildChatModel } from "@/lib/model";
 import type { Candidate } from "@/lib/schemas";
 import type { MemoryHit, MemoryRelation } from "@/lib/memory";
 
@@ -17,15 +17,7 @@ export async function classifyMemoryRelation(
   hits: MemoryHit[],
 ): Promise<MemoryRelation | undefined> {
   if (!hits.length) return undefined;
-  const model = new ChatOpenAI({
-    model: requiredEnv("EXTRACTION_MODEL"),
-    apiKey: requiredEnv("DO_MODEL_ACCESS_KEY"),
-    configuration: { baseURL: env.DO_INFERENCE_BASE_URL },
-    temperature: 0,
-    maxTokens: 1024,
-    maxRetries: 0,
-    timeout: 15_000,
-  });
+  const model = buildChatModel(requiredEnv("EXTRACTION_MODEL"), 1024);
   return model
     .withStructuredOutput(RelationSchema, {
       method: "jsonSchema",

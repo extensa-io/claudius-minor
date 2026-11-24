@@ -1,19 +1,19 @@
 # Claudius Minor livestream guide
 
-This is the single event runbook for the prepared checkpoint walkthrough. Show each small code diff, load the next Git tag, and demonstrate the new behavior. No live typing or deployment between steps is required.
+This is the single event runbook for the prepared checkpoint walkthrough. In the 25-minute lightning-talk cut, show each small code diff, load the next Git tag, and demonstrate the new behavior on air. The tag switch changes the running app's source; no improvised typing or deployment is required.
 
-For slide controls, source files, PDF export, and badge coverage, see [PRESENTATION-GUIDE.md](PRESENTATION-GUIDE.md). For provider setup, see [digitalocean-setup.md](digitalocean-setup.md).
+For slide controls, source files, PDF export, and badge coverage, see [PRESENTATION-GUIDE.md](PRESENTATION-GUIDE.md).
 
 ## Working environments
 
 | Environment | Purpose |
 |---|---|
-| [Completed DigitalOcean app](https://claudius-minor-opf4x.ondigitalocean.app) | Finished-app showcase and fallback |
-| [Hosted slides](https://claudius-minor-opf4x.ondigitalocean.app/slides) | Audience presentation, independent of local tag switches |
+| Completed Vercel app | Finished-app showcase and fallback |
+| Hosted Vercel slides | Audience presentation, independent of local tag switches |
 | Separate local worktree | Load and demonstrate the prepared checkpoints |
 | Demo Atlas cluster | Shared disposable data with the hosted app, or a separate cluster for isolation |
 
-The slide links open the completed hosted app. Use a pre-opened localhost tab for the starting-state walkthrough. DigitalOcean still serves inference when Next.js runs locally; the model does not run on the laptop.
+The slide links open the completed hosted app. Use a pre-opened localhost tab for the starting-state walkthrough. The existing checkpoint tags are not yet rebuilt for Bedrock; do not run the tag-switching sequence until it is. AWS Bedrock serves inference when Next.js runs locally; the models do not run on the laptop.
 
 ## Checkpoints and version boundaries
 
@@ -27,7 +27,9 @@ The slide links open the completed hosted app. Use a pre-opened localhost tab fo
 | `step-5` | Duplicate decisions and supersession lineage replace insert-only persistence |
 | `final` | Completed reference app snapshot, not a sixth lesson |
 
-The rebuilt checkpoints use the current app's UI, dependencies, credential validation, scripts, and safeguards throughout. All five lesson capabilities are withheld at `start`. Step 5 restores the reference app's recent-write checks and structured memory-relation comparison. The checkpoints include the latest slides, lock-aware `db:reset`, and access-code validation with no minimum length. Use the hosted slides during the event so tag switching cannot interrupt the presentation. `step-5`, `final`, and the reference `main` commit have identical file trees. Lineage writes are not an atomic multi-document transaction.
+The checked-in checkpoint tags predate the Bedrock migration and still contain DigitalOcean model code. Do not switch to them for a Vercel/Bedrock presentation. Rebuild the checkpoint sequence from the migrated `main` before rehearsing these transitions.
+
+The intended rebuilt checkpoints use the current app's UI, dependencies, credential validation, scripts, and safeguards throughout. All five lesson capabilities are withheld at `start`. Step 5 restores the reference app's recent-write checks and structured memory-relation comparison. The checkpoints include the latest slides, lock-aware `db:reset`, and access-code validation with no minimum length. Use the hosted slides during the event so tag switching cannot interrupt the presentation. `step-5`, `final`, and the reference `main` commit have identical file trees. Lineage writes are not an atomic multi-document transaction.
 
 ## Prepare the local worktree
 
@@ -95,25 +97,19 @@ git difftool --tool=vscode step-4 step-5 -- src/lib/memory.ts src/lib/persistenc
 The new worktree does not inherit `.env`. Restore your private walkthrough backup to this folder, or create `.env` from `.env.example` and populate it privately. Verify the path is `claudius-minor-live/.env`, not the original repo's file. Never display, commit, or copy credentials into public notes.
 
 - `MONGODB_URI`: the demo Atlas cluster. Sharing the hosted app's database is acceptable when all records are disposable; both apps share personas, memories, usage counters, and the mutation lock.
-- `DO_MODEL_ACCESS_KEY`: DigitalOcean model access key.
-- `DO_INFERENCE_BASE_URL`: normally `https://inference.do-ai.run/v1`.
-- `CHAT_MODEL` and `EXTRACTION_MODEL`: the same verified gpt-oss-120b endpoint identifier.
+- `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_REGION`: credentials and region with Bedrock invocation permission.
+- `CHAT_MODEL`: the Bedrock model ID configured for chat.
+- `EXTRACTION_MODEL`: the Bedrock model ID configured for memory extraction.
 - `TAVILY_API_KEY`: web-search credentials.
 
 The database accessor and MongoDBSaver explicitly select `claudius-minor-app`. Changing only the URI's database suffix does not isolate two apps on the same cluster. A separate cluster provides isolation; when sharing the database, reset affects both apps and concurrent mutations compete for the shared lock. Allow connections from the presenter's network and confirm Atlas supports the required Automated Embedding index.
 
-The checkpoint scripts load `.env` explicitly, matching the completed app:
+The checkpoint scripts load `.env` explicitly, matching the completed app. Set the model variables to Bedrock Claude model IDs available in the configured region. Then verify streaming, tool calling, and structured output:
 
 ```bash
-pnpm spike:do-model-list
-```
-
-Set both model variables to the exact verified gpt-oss-120b ID. Then verify streaming, tool calling, and structured output:
-
-```bash
-pnpm spike:do-chat
-pnpm spike:do-tools
-pnpm spike:do-structured
+pnpm spike:bedrock-chat
+pnpm spike:bedrock-tools
+pnpm spike:bedrock-structured
 ```
 
 Prepare the walkthrough database:
@@ -135,34 +131,49 @@ git switch --detach start
 pnpm dev
 ```
 
-Do not run the full integration suite at `start`: extraction and memory-flow tests expect capabilities that are intentionally stubbed there. These test files live under `tests/integration`, not the obsolete `integration` directory. Credential validation accepts the same key formats as the completed app. Integration checks use real services and may consume inference and search credits.
+Do not run the full integration suite at `start`: extraction and memory-flow tests expect capabilities that are intentionally stubbed there. These test files live under `tests/integration`, not the obsolete `integration` directory. Integration checks use real services and may consume Bedrock inference and search credits.
 
 Skipped tests do not verify a service. Unit tests do not prove provider behavior, memory persistence, vector retrieval, or end-to-end isolation. Rehearse the actual app at every checkpoint. Measure embedding visibility in the demo cluster; do not use an invented latency or treat a successful profile query as proof of vector recall.
 
-## Event schedule
+## 25-minute lightning-talk schedule
 
-This is the authoritative schedule. The 24-slide deck uses 1-based numbering, including the title. Public slide notes explain concepts and resources; they contain no presenter instructions.
+This is the authoritative on-air schedule. The 24-slide deck uses 1-based numbering, including the title. Move briskly through the concepts, then spend ten minutes showing all five code changes. Public slide notes explain concepts and resources; they contain no presenter instructions.
 
 | Minutes | Slides and activity |
 |---|---|
-| 0–3 | 1–4, title, personal introduction, badge announcement, and resources QR |
-| 3–5 | 5–6, app purpose and open-weight model stack |
-| 5–8 | 7–9, reasoning, tools, memory, and planning |
-| 8–10 | 10–11, access-pattern modeling and graph architecture |
-| 10–13 | 12, starting-app demo |
-| 13–18 | 13, Step 1, tools and current-evidence demonstration |
-| 18–21 | 14–15, data backend and memory scopes |
-| 21–27 | 16, Step 2 and restart demonstration |
-| 27–33 | 17, Step 3 and extraction demonstration |
-| 33–39 | 18–19, Step 4 and owner-filtered recall |
-| 39–45 | 20, Step 5 and supersession |
-| 45–51 | 21, end-to-end proof |
-| 51–54 | Flexible buffer; discuss caveats with the relevant demos |
-| 54–56 | 22, concept recap |
-| 56–58 | 23, badge CTA |
-| 58 | 24, brief Thank You sign-off |
+| 0–1 | 1–4, title, introduction, and quick badge/resource QR invitation |
+| 1–2 | 5–6, the app and model/data stack |
+| 2–5 | 7–9, reasoning, tools, memory, fixed workflows, and task/data/tool planning |
+| 5–7 | 10–11, access-pattern modeling, graph loop, and LLM-versus-code responsibilities |
+| 7–8 | 12, starting app: streamed chat, no tools |
+| 8–10 | 13, Step 1: show the tool diff, switch to `step-1`, verify live search |
+| 10–11 | 14–15, MongoDB/Voyage roles and short-term versus cross-thread memory |
+| 11–13 | 16, Step 2: show durable checkpoints, switch to `step-2`, restart and restore a thread |
+| 13–15 | 17, Step 3: show extraction, switch to `step-3`, save one synthetic personal fact |
+| 15–17 | 18–19, Step 4: switch to `step-4`, demonstrate owner-filtered profile/vector recall and its two paths |
+| 17–19 | 20, Step 5: switch to `step-5`, demonstrate duplicate/changed-fact handling |
+| 19–20 | 21, connect persistence, fresh-thread recall, isolation, and lineage to user-visible proof |
+| 20–21 | 22, recap the badge concepts |
+| 21–23 | 23, hold the badge QR and course URL long enough to scan |
+| 23–24 | 24, thank-you and project link |
+| 24–25 | Recovery buffer; do not plan new material here |
 
-Keep the event below 60 minutes. Protect the badge CTA rather than extending the coding segments or adding an unbounded Q&A.
+Keep the timer visible and advance on time. Each coding slot is a hard two-minute limit: roughly 30 seconds for the diff, 30 seconds for the checkpoint switch/restart, and one minute for the behavior and explanation. Rehearse the transitions on the actual machine; if a service call stalls, name the delay, show the relevant code or stored record, and continue. Do not repeat a slow request or sacrifice a later checkpoint. The opening badge/resource slides are a brief invitation, not a second CTA; protect the longer closing badge scan. Do not add open-ended Q&A to this cut.
+
+### Skill badge coverage in the lightning cut
+
+Teach the concepts, not the assessment wording or an answer key. The entire set is covered in the timed slides and code changes:
+
+| Badge concept | Where it lands |
+|---|---|
+| Reasoning, tools, and memory; adaptive agent versus fixed workflow | 7–8 and recap 22 |
+| Plan tasks, data, and tools | 9 |
+| Tools as callable functions; APIs, database queries, and vector retrieval | 9, 11, 13, and 19 |
+| The LLM selects; application code executes; graph loops through tool results | 7, 11, and 13 |
+| Personalization across threads without retraining | 15, 19, and 21 |
+| Earlier ordered turns within one session; stable thread identity and checkpoint restore | 15–16 |
+
+The five live changes make the ideas concrete: tool execution, durable thread state, extraction, recall, and memory-action decisions. If time slips, compress verbal explanation rather than dropping a code change or badge concept.
 
 ## Checkpoint-switching process
 
@@ -192,13 +203,12 @@ Run `pnpm check` at every checkpoint during preflight, not during the broadcast.
 git status --short
 ```
 
-Review any tracked edits before proceeding. At each on-air step:
+Review any tracked edits before proceeding. At each on-air step, stay within its two-minute slot:
 
-1. Explain the missing capability.
-2. Open the prepared diff in VS Code using `git difftool`. Close each diff tab to advance through files.
-3. Wait for chat and extraction to finish, then stop the local dev server with Control+C, not Command+C on macOS.
-4. Run the step's single switch-and-start command below.
-5. Refresh localhost and demonstrate the result.
+1. Name the missing capability in one sentence.
+2. Open the prepared diff in VS Code using `git difftool`; close each diff tab to advance through files. Target 30 seconds.
+3. Wait for any active chat or extraction to finish, stop the local dev server with Control+C (not Command+C on macOS), then run the step's single switch-and-start command below. Target 30 seconds; rehearse startup latency.
+4. Refresh localhost and demonstrate one rehearsed behavior for about one minute. Do not add a second request if the first is slow.
 
 The `&&` starts the server only if switching succeeds. If Git refuses a switch, run `git status --short` and inspect the edits then. Do not force a switch or reset away unexpected edits. `git switch --detach` replaces tracked files with the prepared snapshot. It does not deploy anything or reset Atlas data. The untracked `.env` and ignored dependencies remain in place. Dependency files do not change between these `start` and `step-5` tags, so installation is not needed at every transition.
 
@@ -328,4 +338,4 @@ Before the event:
 
 If a provider or search fails, retry once, then use the labeled fallback or continue the explanation without claiming success. If extraction or vector recall is delayed, use the rehearsed wait and inspect stored records rather than repeatedly generating duplicates. A stored record proves persistence, not vector retrieval. If a checkpoint fails, explain the failure and move only to a rehearsed working checkpoint after stopping the server and preserving any local edits. Never force tags or discard unreviewed work.
 
-No DigitalOcean deployments occur between steps. Keep the hosted slides independent of local tag switches, use the rebuilt tags, and leave the completed deployment ready as the fallback.
+No deployments occur between steps. Keep the hosted slides independent of local tag switches, use the rebuilt tags, and leave the completed Vercel deployment ready as the fallback.

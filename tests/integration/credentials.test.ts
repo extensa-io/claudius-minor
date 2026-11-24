@@ -2,14 +2,16 @@ import { describe, expect, it } from "vitest";
 
 describe.skipIf(
   !process.env.MONGODB_URI ||
-    !process.env.DO_MODEL_ACCESS_KEY ||
+    !process.env.AWS_ACCESS_KEY_ID ||
+    !process.env.AWS_SECRET_ACCESS_KEY ||
+    !process.env.AWS_REGION ||
     !process.env.TAVILY_API_KEY,
 )("external service integration", () => {
-  it("requires Atlas, DigitalOcean, and Tavily credentials for live checks", () => {
+  it("requires Atlas, Bedrock, and Tavily credentials for live checks", () => {
     expect(process.env.MONGODB_URI).toBeTruthy();
-    expect(
-      /^(sk-do-|dop_v1_|doo_v1_)/.test(process.env.DO_MODEL_ACCESS_KEY ?? ""),
-    ).toBe(true);
+    expect(process.env.AWS_ACCESS_KEY_ID).toBeTruthy();
+    expect(process.env.AWS_SECRET_ACCESS_KEY).toBeTruthy();
+    expect(process.env.AWS_REGION).toBeTruthy();
     expect(process.env.TAVILY_API_KEY).toBeTruthy();
   });
 });

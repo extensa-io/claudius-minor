@@ -8,7 +8,8 @@ import { collections, getClient, getDb } from "@/lib/db";
 
 const enabled =
   env.MONGODB_URI &&
-  env.DO_MODEL_ACCESS_KEY &&
+  env.AWS_ACCESS_KEY_ID &&
+  env.AWS_SECRET_ACCESS_KEY &&
   env.CHAT_MODEL &&
   env.EXTRACTION_MODEL &&
   env.TAVILY_API_KEY;

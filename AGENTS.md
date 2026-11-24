@@ -2,7 +2,7 @@
 
 ## Project
 
-Claudius Minor is a single-package Next.js 16 App Router chat agent. It uses React 19, strict TypeScript, LangGraph, MongoDB Atlas as its application database and checkpoint store, Atlas Automated Embedding with Voyage `voyage-4`, DigitalOcean Serverless Inference, and Tavily basic search. Node must be 22 or newer. pnpm manages dependencies. The project is an MIT-licensed learning repo.
+Claudius Minor is a single-package Next.js 16 App Router chat agent. It uses React 19, strict TypeScript, LangGraph, MongoDB Atlas as its application database and checkpoint store, Atlas Automated Embedding with Voyage `voyage-4`, Claude models through AWS Bedrock, Vercel hosting, and Tavily basic search. Node must be 22 or newer. pnpm manages dependencies. The project is an MIT-licensed learning repo.
 
 ## Layout
 
@@ -10,12 +10,12 @@ Claudius Minor is a single-package Next.js 16 App Router chat agent. It uses Rea
 - `src/lib` contains environment parsing, MongoDB records and accessors, agent graph, memory operations, prompts, search, and request validation.
 - `scripts` contains database setup and verification spikes.
 - `integration` contains credential-gated live integration tests.
-- `.do` contains DigitalOcean App Platform specs.
+- `.env.example` documents the local and Vercel runtime configuration.
 
 ## Commands
 
 - `pnpm install` installs dependencies.
-- `pnpm spike:do-model-list` lists DigitalOcean model IDs so the `.env` values can be verified.
+- `pnpm spike:bedrock-chat` and `pnpm spike:bedrock-tools` verify AWS Bedrock access.
 - `pnpm db:setup` creates collections and indexes, waits for the vector index, and seeds three personas.
 - `pnpm dev` starts Next.js locally.
 - `pnpm check` runs typecheck, lint, unit tests, then production build.
@@ -31,7 +31,7 @@ Resolve the current user only from the server-read switcher cookie. Never accept
 
 ## Tests
 
-Vitest unit tests run without network access. Cover memory action decisions, extraction filtering, memory block de-duplication, search result mapping, environment and record schemas, and cookie-based user resolution. Integration tests use real Atlas, DigitalOcean, and Tavily only when credentials exist. Run `pnpm check` before calling a change complete.
+Vitest unit tests run without network access. Cover memory action decisions, extraction filtering, memory block de-duplication, search result mapping, environment and record schemas, and cookie-based user resolution. Integration tests use real Atlas, AWS Bedrock, and Tavily only when credentials exist. Run `pnpm check` before calling a change complete.
 
 ## Livestream workflow
 

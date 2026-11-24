@@ -9,10 +9,10 @@ import {
   StateGraph,
 } from "@langchain/langgraph";
 import { ToolNode, toolsCondition } from "@langchain/langgraph/prebuilt";
-import { ChatOpenAI } from "@langchain/openai";
+import { buildChatModel } from "@/lib/model";
 import { z } from "zod";
 import { boundedContext } from "@/lib/context";
-import { env, requiredEnv } from "@/lib/env";
+import { requiredEnv } from "@/lib/env";
 import { webSearch } from "@/lib/search";
 import { memoryNote, SYSTEM_PROMPT } from "@/lib/prompt";
 import { getCheckpointer } from "@/lib/checkpointer";
@@ -118,23 +118,16 @@ async function agent(state: typeof State.State) {
     .slice(lastHuman + 1)
     .filter((message) => message.getType() === "tool").length;
   // Bound repeated searches and still produce a final answer from completed results.
-  const model = new ChatOpenAI({
-    model: requiredEnv("CHAT_MODEL"),
-    apiKey: requiredEnv("DO_MODEL_ACCESS_KEY"),
-    configuration: { baseURL: env.DO_INFERENCE_BASE_URL },
-    temperature: 0,
-    streaming: true,
-    maxTokens: 1024,
-    maxRetries: 0,
-    timeout: 60_000,
-  }).bindTools(tools, { tool_choice: toolTurns >= 4 ? "none" : "auto" });
+  const model = buildChatModel(requiredEnv("CHAT_MODEL"), 1024);
+  const runnable = toolTurns >= 4 ? model : model.bindTools(tools);
+
   const system = [
     SYSTEM_PROMPT.replace("{{date}}", new Date().toISOString().slice(0, 10)),
     state.memoryContext,
   ]
     .filter(Boolean)
     .join("\n\n");
-  const response = await model.invoke([
+  const response = await runnable.invoke([
     new SystemMessage(system),
     ...boundedContext(state.messages),
   ]);

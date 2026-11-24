@@ -4,7 +4,7 @@ This document covers the deck's controls, implementation, visual design, and lea
 
 ## Open and navigate
 
-Open `/slides` on the local app or deployment. It redirects to `/presentation/index.html`, avoiding iframe focus issues. The hosted deck is https://claudius-minor-opf4x.ondigitalocean.app/slides.
+Open `/slides` on the local app or deployment. It redirects to `/presentation/index.html`, avoiding iframe focus issues. Use the current Vercel deployment URL for the hosted deck.
 
 - Arrow buttons, arrow keys, and Space navigate.
 - Home and End jump to the beginning and end; Escape opens the overview.
@@ -80,7 +80,7 @@ Teach concepts rather than reproducing assessment questions or an answer key. At
 ## Content accuracy
 
 - Slide 5 draws from [the Claudius introduction](https://dev.to/mongodb/im-building-my-own-claude-based-chatbot-powered-by-mongodb-42j8). The article's planned phases are not proof of completed features.
-- Slide 6 describes gpt-oss-120b for both chat and extraction through DigitalOcean. Open weights does not imply free inference, public training data, or local execution. Voyage voyage-4 serves the separate embedding role.
+- Slide 6 describes Claude Sonnet for chat and Claude Haiku for extraction through AWS Bedrock, hosted by Vercel. Voyage voyage-4 serves the separate embedding role.
 - Slides 10 and 11 link to the [data model](https://dev.to/mongodb/no-messages-table-the-data-model-behind-my-own-claude-based-chatbot-54jp) and [graph](https://dev.to/mongodb/an-agent-is-a-graph-43h0) articles. Minor does not inherit all of Claudius's collections or Bedrock model switching.
 - `start` has no model-callable tools, tool execution node, or search instruction. Its agent routes directly to END. Step 1 adds `web_search`, model binding, and the tool-result loop. Memory queries remain automatic graph work, not model-callable tools.
 - Slide 11 shows the target graph. Slides 12–13 contrast parametric knowledge with live evidence. Wrong answers are possible, not guaranteed; search results also require verification.

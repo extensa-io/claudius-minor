@@ -36,11 +36,10 @@ describe("livestream presentation", () => {
     expect(slides[2]).toContain(
       "dev.to/mongodb/im-building-my-own-claude-based-chatbot-powered-by-mongodb-42j8",
     );
-    expect(slides[3]).toContain("OPEN-WEIGHT MODELS");
-    expect(slides[3]).toContain("gpt-oss-120b");
-    expect(slides[3]).toContain("Generative model: gpt-oss-120b");
-    expect(html).not.toContain("gpt-oss-20b");
-    expect(slides[3]).toContain("DigitalOcean Serverless Inference");
+    expect(slides[3]).toContain("CLAUDE MODELS ON AMAZON BEDROCK");
+    expect(slides[3]).toContain("Claude Sonnet");
+    expect(slides[3]).toContain("Claude Haiku");
+    expect(slides[3]).toContain("Vercel");
     expect(slides[5]).toContain("Non-deterministic Workflow");
     expect(slides[5]).toContain("workflow-row deterministic");
     expect(slides[5]).toContain("workflow-row non-deterministic");
