@@ -1,10 +1,10 @@
-# Presentation maintenance guide
+# AWS re:Invent 2026 presentation guide
 
 This document covers the deck's controls, implementation, visual design, and learning coverage. For environment setup, checkpoint commands, event timing, and recovery, use [LIVESTREAM-GUIDE.md](LIVESTREAM-GUIDE.md).
 
 ## Open and navigate
 
-Open `/slides` on the local app or deployment. It redirects to `/presentation/index.html`, avoiding iframe focus issues. Use the current Vercel deployment URL for the hosted deck.
+Open `/slides` on the local app or deployment. It redirects to `/presentation/index.html`, avoiding iframe focus issues. The hosted deck is https://claudius-minor.vercel.app/slides.
 
 - Arrow buttons, arrow keys, and Space navigate.
 - Home and End jump to the beginning and end; Escape opens the overview.
@@ -12,7 +12,7 @@ Open `/slides` on the local app or deployment. It redirects to `/presentation/in
 - `F` toggles fullscreen; `P` toggles the visible controls.
 - URL hashes and visible counters use 1-based numbering. `#/3` opens the opening badge announcement, `#/4` the session resources, `#/10` the data model, `#/11` the graph, `#/12` the demo introduction, and `#/13` the tools checkpoint. `#/16` opens durable conversations.
 
-The deck contains 24 slides. Slide 3 duplicates the closing badge CTA to announce the opportunity after the personal introduction. Slide 4 uses the same layout for https://landing.mdb.link/hacktoberfest-2026 and the supplied `.assets/qrlanding.png`, bundled as `resources-qr.png`. All three QR slides share a larger, bold URL style. Notes are public learning material, not a presenter script: keep them free of personal reminders, timing cues, rehearsal instructions, and assessment answers.
+The 25-minute AWS re:Invent 2026 deck contains 24 slides. Slide 3 duplicates the closing badge CTA to announce the opportunity after the personal introduction. Slide 4 links to https://landing.mdb.link/riv-2026. The supplied `.assets/qr-riv.png` replaces `resources-qr.png`, and `.assets/qr-badge.png` replaces `badge-qr.png`, without modifying either supplied image. The resource and badge links follow the event landing page, not the previous event's URLs. All three QR slides share a larger, bold URL style. Notes are public learning material, not a presenter script: keep them free of personal reminders, timing cues, rehearsal instructions, and assessment answers.
 
 ## Standalone serving and PDF
 
@@ -60,7 +60,7 @@ Do not introduce corporate logos, slogans, or branded footers. Technical product
 
 ## Badge coverage
 
-Primary attendee link: https://mdb.link/hacktoberfest-2026-badge. The supplied QR was decoded and verified against that URL. Course: https://learn.mongodb.com/courses/ai-agents-with-mongodb.
+Primary attendee link: https://mdb.link/riv-2026-badge, as linked by https://landing.mdb.link/riv-2026. Course: https://learn.mongodb.com/courses/ai-agents-with-mongodb. Both badge slides use the supplied `.assets/qr-badge.png`; the resources slide uses `.assets/qr-riv.png`. Vision decoded them as `https://mdb.link/riv-2026-badge` and `https://mdb.link/riv-2026`. The corresponding slide links and displayed URLs match those payloads; the resource short link leads to the event landing page.
 
 | Reference questions | Slides | Concepts |
 |---|---|---|
@@ -80,7 +80,7 @@ Teach concepts rather than reproducing assessment questions or an answer key. At
 ## Content accuracy
 
 - Slide 5 draws from [the Claudius introduction](https://dev.to/mongodb/im-building-my-own-claude-based-chatbot-powered-by-mongodb-42j8). The article's planned phases are not proof of completed features.
-- Slide 6 describes Claude Sonnet for chat and Claude Haiku for extraction through AWS Bedrock, hosted by Vercel. Voyage voyage-4 serves the separate embedding role.
+- Slide 6 separates Claude Sonnet 4.6 chat and Claude Haiku 4.5 extraction on Amazon Bedrock from the Next.js app on Vercel. The shared ChatBedrockConverse factory uses AWS credentials and cross-region inference profile IDs. Voyage voyage-4 serves the separate embedding role.
 - Slides 10 and 11 link to the [data model](https://dev.to/mongodb/no-messages-table-the-data-model-behind-my-own-claude-based-chatbot-54jp) and [graph](https://dev.to/mongodb/an-agent-is-a-graph-43h0) articles. Minor does not inherit all of Claudius's collections or Bedrock model switching.
 - `start` has no model-callable tools, tool execution node, or search instruction. Its agent routes directly to END. Step 1 adds `web_search`, model binding, and the tool-result loop. Memory queries remain automatic graph work, not model-callable tools.
 - Slide 11 shows the target graph. Slides 12–13 contrast parametric knowledge with live evidence. Wrong answers are possible, not guaranteed; search results also require verification.

@@ -10,13 +10,12 @@ const deckSlides = [
 // Keep the concept sequence separate from the opening resource CTAs.
 const slides = deckSlides.filter((_slide, index) => index !== 2 && index !== 3);
 
-describe("livestream presentation", () => {
+describe("AWS re:Invent 2026 presentation", () => {
   it("keeps 24 slides, opening resource CTAs after the introduction, and notes on every slide", () => {
     expect(deckSlides).toHaveLength(24);
     expect(deckSlides[2]).toBe(deckSlides.at(-2));
-    expect(deckSlides[3]).toContain(
-      "https://landing.mdb.link/hacktoberfest-2026",
-    );
+    expect(deckSlides[3]).toContain("https://landing.mdb.link/riv-2026");
+    expect(deckSlides[3]).toContain('href="https://mdb.link/riv-2026"');
     expect(deckSlides[3]).toContain('src="resources-qr.png"');
     expect(deckSlides[3]).toContain('class="dark badge-slide resources-slide"');
     expect(slides).toHaveLength(22);
@@ -31,8 +30,10 @@ describe("livestream presentation", () => {
     expect(slides[1]).not.toContain("<img");
     expect(slides[2]).toContain("WHAT WE’RE BUILDING TODAY");
     expect(slides[2]).toContain("Claudius Minor");
-    expect(slides[2]).toContain('href="/"');
-    expect(slides[2]).toContain('href="https://www.askclaudius.dev"');
+    expect(slides[2]).toContain('href="https://claudius-minor.vercel.app/"');
+    expect(slides[2]).toContain(
+      'href="https://github.com/extensa-io/claudius"',
+    );
     expect(slides[2]).toContain(
       "dev.to/mongodb/im-building-my-own-claude-based-chatbot-powered-by-mongodb-42j8",
     );
@@ -52,7 +53,7 @@ describe("livestream presentation", () => {
       "https://dev.to/mongodb/an-agent-is-a-graph-43h0",
     );
     expect(slides[9]).toContain("LET’S MEET<br>CLAUDIUS MINOR");
-    expect(slides[9]).toContain('href="/"');
+    expect(slides[9]).toContain('href="http://localhost:3000/"');
     expect(slides[9]).toContain("has no tools or web-search capability");
     expect(slides[9]).toContain("an incorrect answer is not guaranteed");
     expect(slides[10]).toContain("GIVE THE<br>AGENT<br>TOOLS");
@@ -119,18 +120,26 @@ describe("livestream presentation", () => {
     expect(html).not.toContain("BUILD ANYTHING. CHANGE EVERYTHING.");
   });
 
-  it("uses the attendee link and locally available assets", () => {
+  it("uses the re:Invent attendee links and locally available assets", () => {
     const closing = slides.at(-2)!;
-    expect(closing).toContain("https://mdb.link/hacktoberfest-2026-badge");
+    expect(closing).toContain("https://mdb.link/riv-2026-badge");
+    expect(closing).toContain(
+      "https://learn.mongodb.com/courses/ai-agents-with-mongodb",
+    );
     expect(closing).toContain('src="badge-qr.png"');
     expect(closing).toContain('src="skill-badge.png"');
     expect(closing).toContain(
       "EARN YOUR<br>BUILD AGENTS<br>WITH MONGODB<br>SKILL BADGE",
     );
     for (const [, asset] of html.matchAll(/(?:src|href)="([^"#]+)"/g)) {
-      if (!asset.startsWith("https://") && !asset.startsWith("/"))
+      if (!/^https?:\/\//.test(asset) && !asset.startsWith("/"))
         expect(existsSync(resolve(root, asset)), asset).toBe(true);
     }
     expect(html).not.toMatch(/https:\/\/.*(?:\.js|\.css|\.ttf)/);
+    expect(html).toContain("AWS re:Invent 2026");
+    expect(html).toContain("Amazon Bedrock + MongoDB Atlas");
+    expect(html).toContain("ChatBedrockConverse");
+    expect(html).not.toMatch(/hacktoberfest|digitalocean|gpt-oss|open-weight/i);
+    expect(html).not.toContain('"category": "interest"');
   });
 });

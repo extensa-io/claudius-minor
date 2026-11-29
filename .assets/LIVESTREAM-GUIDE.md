@@ -1,4 +1,4 @@
-# Claudius Minor livestream guide
+# Claudius Minor at AWS re:Invent 2026
 
 This is the single event runbook for the prepared checkpoint walkthrough. In the 25-minute lightning-talk cut, show each small code diff, load the next Git tag, and demonstrate the new behavior on air. The tag switch changes the running app's source; no improvised typing or deployment is required.
 
@@ -8,12 +8,14 @@ For slide controls, source files, PDF export, and badge coverage, see [PRESENTAT
 
 | Environment | Purpose |
 |---|---|
-| Completed Vercel app | Finished-app showcase and fallback |
-| Hosted Vercel slides | Audience presentation, independent of local tag switches |
+| [Completed Vercel app](https://claudius-minor.vercel.app/) | Finished-app showcase and fallback |
+| [Hosted Vercel slides](https://claudius-minor.vercel.app/slides) | Audience presentation, independent of local tag switches |
 | Separate local worktree | Load and demonstrate the prepared checkpoints |
 | Demo Atlas cluster | Shared disposable data with the hosted app, or a separate cluster for isolation |
 
-The slide links open the completed hosted app. Use a pre-opened localhost tab for the starting-state walkthrough. The existing checkpoint tags are not yet rebuilt for Bedrock; do not run the tag-switching sequence until it is. AWS Bedrock serves inference when Next.js runs locally; the models do not run on the laptop.
+The project slide opens the completed hosted app. The starting-demo slide opens localhost. Use a pre-opened localhost tab for the checkpoint walkthrough. AWS Bedrock serves inference when Next.js runs locally; the models do not run on the laptop.
+
+Session resources: https://landing.mdb.link/riv-2026. Badge enrollment: https://mdb.link/riv-2026-badge.
 
 ## Checkpoints and version boundaries
 
@@ -27,9 +29,9 @@ The slide links open the completed hosted app. Use a pre-opened localhost tab fo
 | `step-5` | Duplicate decisions and supersession lineage replace insert-only persistence |
 | `final` | Completed reference app snapshot, not a sixth lesson |
 
-The checked-in checkpoint tags predate the Bedrock migration and still contain DigitalOcean model code. Do not switch to them for a Vercel/Bedrock presentation. Rebuild the checkpoint sequence from the migrated `main` before rehearsing these transitions.
+The rebuilt checkpoint tags use the shared Bedrock model factory, patched Next.js version, AWS re:Invent 2026 slides, and current runtime credentials. Fetch the replaced tags with `git fetch origin --tags --force` before rehearsal. An existing live worktree stays on its old commit until you deliberately switch; stop its server and inspect local edits first.
 
-The intended rebuilt checkpoints use the current app's UI, dependencies, credential validation, scripts, and safeguards throughout. All five lesson capabilities are withheld at `start`. Step 5 restores the reference app's recent-write checks and structured memory-relation comparison. The checkpoints include the latest slides, lock-aware `db:reset`, and access-code validation with no minimum length. Use the hosted slides during the event so tag switching cannot interrupt the presentation. `step-5`, `final`, and the reference `main` commit have identical file trees. Lineage writes are not an atomic multi-document transaction.
+The rebuilt checkpoints use the current app's UI, dependencies, credential validation, scripts, and safeguards throughout. All five lesson capabilities are withheld at `start`. Step 5 restores the reference app's recent-write checks and structured memory-relation comparison. The checkpoints include the latest slides, lock-aware `db:reset`, and access-code validation with no minimum length. Use the hosted slides during the event so tag switching cannot interrupt the presentation. `step-5`, `final`, and the reference `main` commit have identical file trees. Lineage writes are not an atomic multi-document transaction.
 
 ## Prepare the local worktree
 
@@ -310,7 +312,7 @@ Tell Angela: `I now live in Montréal instead of Toronto.` After extraction and 
 
 Use the completed local checkpoint to demonstrate durability, fresh-thread recall, persona isolation, and supersession. The hosted app is a fallback, not the next checkpoint. The completed checkpoint matches the reference app code; databases and runtime configuration remain separate.
 
-On slide 23, keep the QR visible and direct attendees to https://mdb.link/hacktoberfest-2026-badge for the Build Agents with MongoDB Skill Badge. The course is https://learn.mongodb.com/courses/ai-agents-with-mongodb. Attendance alone does not earn the badge. Advance to Thank You for the brief sign-off.
+On slide 23, keep the supplied badge QR visible and direct attendees to https://mdb.link/riv-2026-badge for the Build Agents with MongoDB Skill Badge. The course is https://learn.mongodb.com/courses/ai-agents-with-mongodb. Attendance alone does not earn the badge. Advance to Thank You for the brief sign-off.
 
 ## Clear demo data
 
@@ -332,8 +334,8 @@ Before the event:
 - Confirm the selected cluster and database. If shared with the hosted app, keep all data disposable and synthetic, and avoid concurrent hosted chats.
 - Open hosted slides, localhost, the live-worktree editor, and the hosted fallback.
 - Allow slide-view popups and test navigation and notes.
-- In MLH StreamYard, share only the audience surface; keep notes and credentials unshared.
-- Rehearse switching between slides, app, and editor with the host.
+- Project only the audience surface; keep notes and credentials off the conference display.
+- Rehearse switching between slides, app, and editor with the venue's AV team.
 - Keep the worktree clean and run only reviewed commands.
 
 If a provider or search fails, retry once, then use the labeled fallback or continue the explanation without claiming success. If extraction or vector recall is delayed, use the rehearsed wait and inspect stored records rather than repeatedly generating duplicates. A stored record proves persistence, not vector retrieval. If a checkpoint fails, explain the failure and move only to a rehearsed working checkpoint after stopping the server and preserving any local edits. Never force tags or discard unreviewed work.

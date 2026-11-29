@@ -4,6 +4,11 @@ Claudius Minor is a small chat agent with Claude models, durable conversations, 
 
 The core idea is this: MongoDB as your agent's entire backend, from vector store to memory management system.
 
+- [Open Claudius Minor](https://claudius-minor.vercel.app/)
+- [AWS re:Invent 2026 slides](https://claudius-minor.vercel.app/slides)
+- [AWS re:Invent 2026 session resources](https://landing.mdb.link/riv-2026)
+- [Build Agents with MongoDB Skill Badge](https://mdb.link/riv-2026-badge)
+
 ## Architecture
 
 ```mermaid
@@ -77,14 +82,14 @@ The hosted and local apps can stay running. Reset acquires the same exclusive op
 
 Personas, collections, and indexes are preserved. No `pnpm db:setup` is needed afterward. Refresh open app tabs after reset; vector-search visibility may briefly lag behind deletions. The deletion is irreversible and may be partial if the database fails during cleanup. The command uses the app's `DATABASE_NAME` constant, not the database suffix in the connection URI. This script is included in `main` and every rebuilt checkpoint.
 
-## Livestream slides
+## AWS re:Invent 2026 slides
 
-The HTML presentation lives in this repository under `public/presentation/` and is hosted alongside the app in the same Vercel deployment. No separate slide hosting service is needed. The 24-slide deck follows the five coding steps, previews the skill badge and session resources immediately after the personal introduction, repeats the badge QR code at the end, and closes with a Thank You slide.
+The 25-minute AWS re:Invent 2026 presentation lives under `public/presentation/` and is hosted alongside the app in the same Vercel deployment. No separate slide hosting service is needed. The 24-slide deck follows the five coding steps, previews the skill badge and session resources immediately after the personal introduction, repeats the badge QR code at the end, and closes with a Thank You slide.
 
 ### Open the slides
 
 - **Locally:** run `pnpm dev`, then open [localhost:3000/slides](http://localhost:3000/slides).
-- **Hosted:** append `/slides` to the deployed Vercel app URL.
+- **Hosted:** open [claudius-minor.vercel.app/slides](https://claudius-minor.vercel.app/slides).
 - `/slides` redirects to `/presentation/index.html`, the standalone Reveal.js deck. Its scripts, fonts, and images are bundled locally; viewing it does not require database or inference credentials.
 
 ### Present
@@ -92,7 +97,7 @@ The HTML presentation lives in this repository under `public/presentation/` and 
 - Use the visible **← / →** buttons, arrow keys, or Space to navigate.
 - Click **Speaker notes (S)** or press `S` to open attendee-friendly explanations, the upcoming slide, and a timer in a separate window. The public notes expand on the concepts and link to resources; they contain no presenter instructions. Allow browser popups.
 - Press `F` for fullscreen. Click **Hide controls (P)** or press `P` to toggle presenter controls.
-- Share only the audience slide window in StreamYard, not the speaker-notes window.
+- Project only the audience slide window, not the speaker-notes window or credentials.
 - Counters and URL hashes start at 1, including the title. Append `#/5` to the standalone deck URL to open **What we’re building today**.
 
 ### Offline and PDF
@@ -107,7 +112,9 @@ See [PRESENTATION-GUIDE.md](.assets/PRESENTATION-GUIDE.md) for deck maintenance,
 
 See [LIVESTREAM-GUIDE.md](.assets/LIVESTREAM-GUIDE.md) for the event runbook: isolated local setup, service preflight, prepared checkpoint commands, demos, timing, and recovery. The walkthrough shows a diff, loads the next tag, and demonstrates its behavior; it requires no live typing or deployment between steps.
 
-The existing `start`, `step-1`, `step-2`, `step-3`, `step-4`, `step-5`, and `final` tags predate the Vercel and Bedrock migration and still contain DigitalOcean model code. Rebuild them from the migrated `main` before using the livestream checkpoint walkthrough. The intended sequence starts with streamed chat but no tools or live web access, then adds search, durable state, extraction, recall, and supersession. The introduction contrasts learned model knowledge with current evidence; a wrong answer is possible, not guaranteed. Rehearse and verify sources before the event.
+The `start`, `step-1`, `step-2`, `step-3`, `step-4`, `step-5`, and `final` tags use the same Bedrock model factory, Next.js security update, dependencies, slides, and demo safeguards. The linear sequence starts with streamed chat but no tools or live web access, then adds search, durable state, extraction, recall, and supersession. `step-5` and `final` match the reference `main` tree. The 25-minute AWS re:Invent 2026 walkthrough runs the checkpoint app locally, while Vercel serves the completed fallback and slides. Switching tags never deploys the app or resets Atlas data.
+
+The checkpoint tags have been replaced. Fetch their current versions with `git fetch origin --tags --force` before rehearsal. Stop the live dev server and review local edits before switching; do not discard work to force a checkout. The introduction contrasts learned model knowledge with current evidence; a wrong answer is possible, not guaranteed. Rehearse and verify sources before the event.
 
 ## Known limitations
 
@@ -119,4 +126,4 @@ The existing `start`, `step-1`, `step-2`, `step-3`, `step-4`, `step-5`, and `fin
 
 ## Claudius article series
 
-[Read the Claudius article series](ARTICLE_SERIES_URL)
+[Read the Claudius introduction](https://dev.to/mongodb/im-building-my-own-claude-based-chatbot-powered-by-mongodb-42j8)
