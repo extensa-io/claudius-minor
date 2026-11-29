@@ -50,13 +50,17 @@ Deploy the Next.js app to Vercel and configure the variables from `.env.example`
 
 ## Presenter access
 
-Set `APP_ACCESS_CODE` as a runtime **SECRET** on the Vercel project before deploying. Generate a high-entropy code with `openssl rand -hex 24`. Production rejects all API requests when the code is missing or blank. Any nonblank length is accepted, but a long random code is recommended for a publicly hosted app. Local development permits access without a configured code.
+Set `APP_ACCESS_CODE` as a runtime **SECRET** on the Vercel project before deploying. Generate a high-entropy code with `openssl rand -hex 24`. Any nonblank length is accepted, but a long random code is recommended for a publicly hosted app. Access requires an exact code match in every environment; local development has no automatic bypass.
+
+For temporary alternative access, set `APP_ACCESS_BYPASS_CODE` and `APP_ACCESS_BYPASS_EXPIRES_ON`. The date must be a real calendar date in `YYYY-MM-DD` format. For example, a bypass code of `local` with an expiration of `2026-12-03` works through 23:59:59.999 UTC on December 3 and stops at midnight UTC on December 4. Both settings are required. Missing, blank, malformed, or expired bypass settings disable the bypass. The normal access code remains valid independently of the bypass expiration. An active bypass can also work without a normal code; without either usable credential, all API requests fail closed.
+
+The bypass works in both development and production. Treat its code as a runtime **SECRET**, not as a public switch. Restart the local server or redeploy after changing these settings.
 
 Enter the code on the homepage to open the demo. The browser keeps it only in React memory and sends it in the `x-access-code` header on every API request, including streaming chat. It never stores the code in a cookie, URL, local storage, or session storage. Reloading the page or clicking **Lock demo** requires entering it again. The existing persona cookie still selects Angela, Betty, or Caroline; it does not grant API access.
 
 Use **Reset persona** to delete every conversation, checkpoint transcript, and memory for the selected persona. Type `RESET` in the confirmation dialog. Other personas stay untouched; reset each one separately for a clean demo. The server rejects reset while another chat, extraction, reset, or memory deletion runs. Extraction finishes inside the chat stream before the server releases its shared lock. The reset is irreversible.
 
-Keep the code private and enter it off-screen before presenting. Anyone who knows it can use the shared personas and consume inference and search credits. The backend limits the shared demo to one active mutation, 10 accepted chat attempts per minute, and 200 per UTC day. MongoDB stores the lock and counters across instances and restarts. These request limits are not a monetary spending cap. Rotate the deployment secret and redeploy if it leaks. In-flight requests can still finish after locking or rotating the code.
+Keep both codes private and enter them off-screen before presenting. Anyone who knows a currently valid code can use the shared personas and consume inference and search credits. The backend limits the shared demo to one active mutation, 10 accepted chat attempts per minute, and 200 per UTC day. MongoDB stores the lock and counters across instances and restarts. These request limits are not a monetary spending cap. Rotate the deployment secret and redeploy if it leaks. In-flight requests can still finish after locking or rotating the code.
 
 ### Demo safeguards
 
