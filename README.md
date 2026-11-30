@@ -58,7 +58,7 @@ The bypass works in both development and production. Treat its code as a runtime
 
 Enter the code on the homepage to open the demo. The browser keeps it only in React memory and sends it in the `x-access-code` header on every API request, including streaming chat. It never stores the code in a cookie, URL, local storage, or session storage. Reloading the page or clicking **Lock demo** requires entering it again. The existing persona cookie still selects Angela, Betty, or Caroline; it does not grant API access.
 
-Use **Reset persona** to delete every conversation, checkpoint transcript, and memory for the selected persona. Type `RESET` in the confirmation dialog. Other personas stay untouched; reset each one separately for a clean demo. The server rejects reset while another chat, extraction, reset, or memory deletion runs. Extraction finishes inside the chat stream before the server releases its shared lock. The reset is irreversible.
+Use **Reset persona** to delete every conversation, checkpoint transcript, and memory for the selected persona. Read the warning, then click **Delete persona data**; no typing is required. Other personas stay untouched; reset each one separately for a clean demo. The server rejects reset while another chat, extraction, reset, or memory deletion runs. Extraction finishes inside the chat stream before the server releases its shared lock. The reset is irreversible.
 
 Keep both codes private and enter them off-screen before presenting. Anyone who knows a currently valid code can use the shared personas and consume inference and search credits. The backend limits the shared demo to one active mutation, 10 accepted chat attempts per minute, and 200 per UTC day. MongoDB stores the lock and counters across instances and restarts. These request limits are not a monetary spending cap. Rotate the deployment secret and redeploy if it leaks. In-flight requests can still finish after locking or rotating the code.
 
@@ -88,7 +88,7 @@ Personas, collections, and indexes are preserved. No `pnpm db:setup` is needed a
 
 ## AWS re:Invent 2026 slides
 
-The 25-minute AWS re:Invent 2026 presentation lives under `public/presentation/` and is hosted alongside the app in the same Vercel deployment. No separate slide hosting service is needed. The 24-slide deck follows the five coding steps, previews the skill badge and session resources immediately after the personal introduction, repeats the badge QR code at the end, and closes with a Thank You slide.
+The 25-minute AWS re:Invent 2026 presentation lives under `public/presentation/` and is hosted alongside the app in the same Vercel deployment. No separate slide hosting service is needed. The 23-slide deck follows four live changes: web search, durable conversations, extraction, and recall. The agent diagram follows the agent components, and the retrieval concept slide bridges extraction and recall before the implementation. Memory maintenance remains a brief concept explanation, not a fifth live demo. The deck previews the skill badge and session resources immediately after the personal introduction, repeats the badge QR code at the end, and closes with a Thank You slide. The runbook targets a 21:30 finish with 3:30 reserved for recovery and extra time for extraction and recall.
 
 ### Open the slides
 
@@ -116,7 +116,9 @@ See [PRESENTATION-GUIDE.md](.assets/PRESENTATION-GUIDE.md) for deck maintenance,
 
 See [LIVESTREAM-GUIDE.md](.assets/LIVESTREAM-GUIDE.md) for the event runbook: isolated local setup, service preflight, prepared checkpoint commands, demos, timing, and recovery. The walkthrough shows a diff, loads the next tag, and demonstrates its behavior; it requires no live typing or deployment between steps.
 
-The `start`, `step-1`, `step-2`, `step-3`, `step-4`, `step-5`, and `final` tags use the same Bedrock model factory, Next.js security update, dependencies, slides, and demo safeguards. The linear sequence starts with streamed chat but no tools or live web access, then adds search, durable state, extraction, recall, and supersession. `step-5` and `final` match the reference `main` tree. The 25-minute AWS re:Invent 2026 walkthrough runs the checkpoint app locally, while Vercel serves the completed fallback and slides. Switching tags never deploys the app or resets Atlas data.
+The `start`, `step-1`, `step-2`, `step-3`, `step-4`, `step-5`, and `final` tags retain the full learning sequence: streamed chat without tools, then search, durable state, extraction, recall, and supersession. The 25-minute AWS re:Invent 2026 live build stops at `step-4`, ending with fresh-thread recall and persona isolation. `step-5` and `final` remain available for follow-up study, not on-air transitions.
+
+The published tags share the Bedrock model factory, patched Next.js version, dependencies, and demo safeguards from reference commit `ac5693e`; `step-5` and `final` match that tree. Later access-policy, reset-dialog, and presentation changes on `main` do not propagate to existing tags. Configure `APP_ACCESS_CODE` explicitly for the checkpoint app and use the current hosted slides. Vercel serves the completed fallback independently of the local walkthrough. Switching tags never deploys the app or resets Atlas data.
 
 The checkpoint tags have been replaced. Fetch their current versions with `git fetch origin --tags --force` before rehearsal. Stop the live dev server and review local edits before switching; do not discard work to force a checkout. The introduction contrasts learned model knowledge with current evidence; a wrong answer is possible, not guaranteed. Rehearse and verify sources before the event.
 

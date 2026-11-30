@@ -131,7 +131,6 @@ function ChatApp({
   const [extractionStatus, setExtractionStatus] = useState("");
   const [resetting, setResetting] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
-  const [confirmation, setConfirmation] = useState("");
   const refresh = useCallback(async () => {
     try {
       const [conversationResponse, memoryResponse] = await Promise.all([
@@ -271,18 +270,13 @@ function ChatApp({
     setResetting(true);
     setRequestError("");
     try {
-      await apiFetch("/api/reset", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ confirmation }),
-      });
+      await apiFetch("/api/reset", { method: "POST" });
       selectConversation(undefined);
       setMessages([]);
       setInput("");
       setConversations([]);
       setMemories([]);
       setResetOpen(false);
-      setConfirmation("");
       await refresh();
     } catch (error) {
       setRequestError(
@@ -356,10 +350,7 @@ function ChatApp({
             <button
               className="reset-demo"
               disabled={!userId || busy}
-              onClick={() => {
-                setConfirmation("");
-                setResetOpen(true);
-              }}
+              onClick={() => setResetOpen(true)}
             >
               Reset persona
             </button>
@@ -534,37 +525,26 @@ function ChatApp({
               The server rejects resets while any chat or memory extraction is
               running.
             </p>
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (confirmation === "RESET" && !busy) void resetPersona();
-              }}
-            >
-              <label htmlFor="reset-confirmation">Type RESET to confirm</label>
-              <input
-                id="reset-confirmation"
+            <div className="reset-actions">
+              <button
+                type="button"
                 autoFocus
-                autoComplete="off"
-                value={confirmation}
                 disabled={resetting}
-                onChange={(event) => setConfirmation(event.target.value)}
-              />
-              <div className="reset-actions">
-                <button
-                  type="button"
-                  disabled={resetting}
-                  onClick={() => setResetOpen(false)}
-                >
-                  Cancel
-                </button>
-                <button
-                  className="confirm-reset"
-                  disabled={confirmation !== "RESET" || busy}
-                >
-                  {resetting ? "Resetting..." : "Delete persona data"}
-                </button>
-              </div>
-            </form>
+                onClick={() => setResetOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="confirm-reset"
+                disabled={busy}
+                onClick={() => {
+                  if (!busy) void resetPersona();
+                }}
+              >
+                {resetting ? "Resetting..." : "Delete persona data"}
+              </button>
+            </div>
             {requestError && <p role="alert">{requestError}</p>}
           </section>
         </div>

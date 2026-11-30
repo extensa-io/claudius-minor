@@ -13,18 +13,6 @@ import {
 export async function POST(request: Request) {
   const denied = accessError(request);
   if (denied) return denied;
-  const body: unknown = await request.json().catch(() => null);
-  if (
-    !body ||
-    typeof body !== "object" ||
-    !("confirmation" in body) ||
-    body.confirmation !== "RESET"
-  ) {
-    return Response.json(
-      { error: "Confirm the reset first." },
-      { status: 400 },
-    );
-  }
   let user;
   try {
     user = await resolveCurrentUser();

@@ -17,7 +17,7 @@
   <p class="eyebrow">AWS re:Invent 2026 · LIVE WALKTHROUGH</p>
   <h1>BUILD YOUR OWN<br>PERSONAL CHATBOT<br>ASSISTANT</h1>
   <p class="subtitle">Amazon Bedrock + MongoDB Atlas</p>
-  <aside class="notes">Claudius Minor is a personal AI assistant with streamed chat, web search, durable conversations, and user-owned long-term memory. MongoDB supplies the data backend, while Claude models supply reasoning. Five implementation steps add web-search tools, durable state, memory extraction, recall, and memory updates.</aside>
+  <aside class="notes">Claudius Minor is a personal AI assistant with streamed chat, web search, durable conversations, and user-owned long-term memory. MongoDB supplies the data backend, while Claude models supply reasoning. Four implementation steps add web-search tools, durable state, memory extraction, and recall. The completed application also manages duplicates and changing facts.</aside>
 </section>
 
 <section class="intro-slide dark" data-background-color="#001e2b">
@@ -58,7 +58,7 @@
 <section class="light split project-slide" data-template="29" data-background-color="#fdfff5">
   <h2>WHAT WE’RE BUILDING TODAY</h2>
   <div class="statement"><p class="emphasis">A personal AI assistant<br>that remembers,<br>using Claude models<br>and MongoDB.</p></div>
-  <div class="split-detail"><h3>Meet Claudius Minor:</h3><p>Streamed chat and one web-search tool.<br>Conversations that survive a restart.<br>User-owned memory across threads.</p><p>Extract facts. Recall useful context.<br>Manage duplicates and changed facts.</p><p class="small">Inspired by my Claude-style Claudius project.</p>
+  <div class="split-detail"><h3>Meet Claudius Minor:</h3><p>Streamed chat and one web-search tool.<br>Conversations that survive a restart.<br>User-owned memory across threads.</p><p>Extract facts. Recall useful context.<br>Remember across conversations.</p><p class="small">Inspired by my Claude-style Claudius project.</p>
     <nav class="project-links" aria-label="Apps and project article">
       <a href="https://claudius-minor.vercel.app/" target="_blank" rel="noopener noreferrer">Open Claudius Minor ↗</a>
       <a href="https://github.com/extensa-io/claudius-minor" target="_blank" rel="noopener noreferrer">Code along · GitHub repo ↗</a>
@@ -69,14 +69,6 @@
   <aside class="notes">Claudius Minor adapts the core ideas of Claudius into a focused learning application: chat, one web-search tool, durable conversation state, and personal memory. The larger Claudius project uses Claude through AWS Bedrock and has a broader scope including model switching, file retrieval, and research workflows. Minor follows the same Bedrock model approach and runs on Vercel. Neither project is affiliated with or endorsed by Anthropic. Background: https://dev.to/mongodb/im-building-my-own-claude-based-chatbot-powered-by-mongodb-42j8.</aside>
 </section>
 
-<section class="dark columns three stack-slide" data-template="31" data-background-color="#001e2b">
-  <h2>THE STACK: CLAUDE MODELS ON AMAZON BEDROCK</h2>
-  <div class="column"><span class="number compact">MODEL</span><h3>Claude on Amazon Bedrock</h3><p>Claude Sonnet 4.6 for chat.<br>Claude Haiku 4.5 for extraction.<br>Bedrock Converse API.</p></div>
-  <div class="column"><span class="number compact">APP</span><h3>UI, graph, and tools</h3><p>Next.js + TypeScript on Vercel.<br>LangGraph orchestrates the agent.<br>Tavily supplies web search.</p></div>
-  <div class="column"><span class="number compact">DATA</span><h3>MongoDB Atlas + Voyage AI</h3><p>Voyage AI voyage-4 embeddings.<br>Atlas Automated Embedding.<br>LangGraph MongoDBSaver.</p></div>
-  <aside class="notes">The application uses Claude Sonnet through Amazon Bedrock for chat and Claude Haiku for memory extraction. CHAT_MODEL and EXTRACTION_MODEL select Bedrock cross-region inference profile IDs. The shared model factory uses ChatBedrockConverse from @langchain/aws with AWS region and credentials; tool calling, streamed output, and structured extraction use the Converse integration. Vercel hosts the Next.js application; AWS Bedrock supplies inference. LangGraph coordinates the agent, and Tavily provides web search. MongoDB Atlas stores application data and checkpoints. Atlas Automated Embedding uses Voyage voyage-4 for semantic retrieval, separately from the generative model.</aside>
-</section>
-
 <section class="light columns three" data-template="32" data-background-color="#fdfff5">
   <h2>THREE PARTS OF AN AI AGENT</h2>
   <div class="column"><span class="number">01</span><h3>Reasoning</h3><p>The LLM interprets a goal,<br>plans the next step, and<br>chooses a tool when needed.</p></div>
@@ -85,19 +77,51 @@
   <aside class="notes">An agent combines reasoning, tools, and memory. A large language model (LLM) interprets the goal and proposes the next action. Application code executes tool functions and handles database access. Memory supplies relevant context to the model; storing a fact does not retrain the model or change its weights.</aside>
 </section>
 
-<section class="light workflow-slide" data-template="29" data-background-color="#fdfff5">
-  <h2>FIXED WORKFLOW OR AI AGENT?</h2>
-  <h3 class="workflow-example-heading">Airline support example</h3>
-  <div class="workflow-row deterministic">
-    <p class="workflow-case">Known steps?<br>Use a fixed workflow.</p>
-    <p class="workflow-example">Check for a booking number:<br>a predictable validation rule.</p>
-  </div>
-  <div class="workflow-row non-deterministic">
-    <p class="workflow-case">Non-deterministic Workflow?<br><span class="agent-highlight">Consider an agent.</span></p>
-    <p class="workflow-example">Resolve a refund request:<br>inspect the account, evaluate<br>policy, then take approved actions.</p>
-  </div>
-  <p class="small workflow-safeguards">Consequential actions need permissions,<br>validation, and approval boundaries.</p>
-  <aside class="notes">Fixed workflows suit predictable operations such as required-field validation and fixed-category routing. An agent can help when the next action depends on intermediate results, such as coordinating account lookup and refund-policy evaluation. Consequential actions still need permissions, trusted validation, and appropriate approvals. Claudius Minor exposes web search, not financial actions.</aside>
+<section class="dark agent-diagram-slide" data-template="100" data-background-color="#001e2b">
+  <h2>AN AGENT IS AN LLM WITH TOOLS AND MEMORY</h2>
+  <svg class="agent-diagram" viewBox="0 0 972 430" role="img" aria-labelledby="agent-diagram-title agent-diagram-description">
+    <title id="agent-diagram-title">Agent reasoning and action loop</title>
+    <desc id="agent-diagram-description">Input reaches an LLM connected to tools and memory. The LLM selects an action, receives its result, and continues reasoning or ends.</desc>
+    <defs>
+      <marker id="agent-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path d="M0 0L10 5L0 10Z" fill="#00ed64"/>
+      </marker>
+    </defs>
+    <g fill="none" stroke="#00ed64" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M260 68L278 161M481 68L322 167" stroke-dasharray="7 7"/>
+      <path d="M125 225H229" marker-end="url(#agent-arrow)"/>
+      <path d="M359 225H504" marker-end="url(#agent-arrow)"/>
+      <path d="M646 225H797" marker-end="url(#agent-arrow)"/>
+      <path d="M872 258V300Q872 320 852 320H420Q400 320 380 280L352 251" marker-end="url(#agent-arrow)"/>
+      <path d="M294 290V365" marker-end="url(#agent-arrow)"/>
+      <rect x="185" y="10" width="150" height="58" rx="10" fill="#001e2b"/>
+      <rect x="396" y="10" width="170" height="58" rx="10" fill="#001e2b"/>
+      <circle cx="294" cy="225" r="65" fill="#00ed64"/>
+      <rect x="504" y="192" width="142" height="66" rx="10" fill="#001e2b"/>
+      <rect x="797" y="192" width="150" height="66" rx="10" fill="#001e2b"/>
+      <rect x="229" y="365" width="130" height="50" rx="10" fill="#001e2b"/>
+    </g>
+    <g font-family="Special Gothic, sans-serif" font-size="27" fill="#fdfff5" text-anchor="middle" dominant-baseline="middle">
+      <text x="260" y="39">Tools</text>
+      <text x="481" y="39">Memory</text>
+      <text x="61" y="225">Input</text>
+      <text x="294" y="225" fill="#001e2b" font-size="32" font-weight="700">LLM</text>
+      <text x="575" y="225">Action</text>
+      <text x="872" y="225">Result</text>
+      <text x="294" y="390">END</text>
+    </g>
+  </svg>
+  <aside class="notes">An agent combines an LLM with tools and memory. The LLM selects an action; application code executes it and returns the result. The cyclical graph continues until the agent answers. This diagram shows the target capabilities, not the starting graph. In Claudius Minor, memory context loads automatically and web search is the model-callable tool. Background: https://dev.to/mongodb/an-agent-is-a-graph-43h0.</aside>
+</section>
+
+<section class="light use-agent-slide" data-template="29" data-background-color="#fdfff5">
+  <h2>WHEN TO USE AN AGENT?</h2>
+  <ul class="agent-criteria">
+    <li>Complex tasks that don’t have a structured workflow.</li>
+    <li>Tasks with a verifiable feedback signal.</li>
+    <li>Tasks with a high tolerance for cost and latency.</li>
+  </ul>
+  <aside class="notes">Use an agent when the next action depends on intermediate results rather than a fixed workflow. A verifiable feedback signal lets application code check progress and results instead of trusting the model's claims. Multiple model and tool calls add cost and latency, so the task must tolerate that overhead. Prefer fixed rules for predictable validation. Consequential actions still need permissions and approval boundaries.</aside>
 </section>
 
 <section class="dark columns three" data-template="31" data-background-color="#001e2b">
@@ -108,32 +132,20 @@
   <aside class="notes">Plan an agent by identifying its tasks, required data, and tools. A tool is a callable function for interacting with external systems. Examples include an API for movie information, a database query for profile settings, or vector retrieval for recommendations. In Claudius Minor, only web_search is model-callable. Memory retrieval runs automatically in the load_context graph node.</aside>
 </section>
 
-<section class="light split data-model-slide" data-template="29" data-background-color="#fdfff5">
-  <h2>NO MESSAGES TABLE</h2>
-  <div class="statement"><p class="emphasis">Model around<br>how the app<br>reads and writes.</p></div>
-  <div class="split-detail"><h3>Two reads, two responsibilities</h3><p><strong>Thread list reads conversation headers</strong><br>Owner, title, timestamps, watermark.<br>At start: process memory.<br>Step 2: the <code>conversations</code> collection.</p><p><strong>Current thread reads checkpoint messages</strong><br>Messages live with the agent state.<br>No second authoritative transcript.</p><p class="small">At start: headers and messages stay in memory.<br>Step 2: persist them in MongoDB.</p><p class="small">Schema-flexible is not schemaless.<br>Zod validates application boundaries.</p></div>
-  <a class="article-link" href="https://dev.to/mongodb/no-messages-table-the-data-model-behind-my-own-claude-based-chatbot-54jp" target="_blank" rel="noopener noreferrer">Read: No messages table · DEV ↗</a>
-  <aside class="notes">Access patterns shape the data model. The thread list reads lightweight conversation headers: owner, title, timestamps, and extraction watermark. At start and Step 1, these headers stay in process memory and never enter MongoDB. Step 2 stores them in the conversations collection. The current thread reads messages from LangGraph state through the checkpointer, without a separate authoritative messages collection. The start checkpoint uses MemorySaver in process memory. Step 2 introduces MongoDB-backed conversation headers and MongoDBSaver for durable checkpoints and checkpoint_writes. Application code verifies conversation ownership before accessing state. Zod validates inputs and structured model output at runtime. Background: https://dev.to/mongodb/no-messages-table-the-data-model-behind-my-own-claude-based-chatbot-54jp.</aside>
-</section>
-
-<section class="dark flow-slide" data-template="100" data-background-color="#001e2b">
-  <h2>AN AGENT IS A GRAPH</h2>
-  <p class="lead">Not just a prompt. State, decisions, and a tool-result loop.</p>
-  <div class="flow" role="img" aria-label="Start goes to load context, then agent. Agent either answers or calls tools. Tool results loop back to agent.">
-    <span class="node start">START</span><span class="arrow">→</span><span class="node">Load context</span><span class="arrow">→</span><span class="node agent-node">Agent</span><span class="arrow">→</span><span class="node">Answer / END</span>
-    <div class="loop"><span>↑</span><span>Tools → result</span><span>↓</span></div>
-  </div>
-  <p class="flow-caption">The LLM selects a callable function. Application code executes it.<br>The server supplies history; the browser sends only the new message.<br>Streaming makes both answer text and tool activity visible.</p>
-  <a class="article-link" href="https://dev.to/mongodb/an-agent-is-a-graph-43h0" target="_blank" rel="noopener noreferrer">Read: An agent is a graph · DEV ↗</a>
-  <aside class="notes">The graph follows START → load_context → agent. The agent either returns an answer or requests a tool. The tools node executes the request and loops back with the result. This cyclical structure supports multi-step work. The browser sends new text and a conversation ID rather than an authoritative transcript. The server checks ownership, and LangGraph restores thread state. An event bridge translates token and tool events into visible UI parts. Relevant files: src/lib/agent.ts and src/lib/stream.ts. Background: https://dev.to/mongodb/an-agent-is-a-graph-43h0.</aside>
-</section>
-
 <section class="dark demo-slide" data-template="6" data-background-color="#001e2b">
   <p class="eyebrow">LIVE DEMO · THE STARTING APP</p>
   <h2>LET’S MEET<br>CLAUDIUS MINOR</h2>
   <p class="demo-description">Ask from learned knowledge alone.<br>No tools. No live information yet.</p>
   <a class="demo-app-link" href="http://localhost:3000/" target="_blank" rel="noopener noreferrer">Open the local walkthrough ↗</a>
-  <aside class="notes">The starting application supports streamed chat but has no tools or web-search capability. It answers from learned, parametric knowledge and supplied conversation context, not live evidence. Current-event answers can be stale, incorrect, or appropriately uncertain; an incorrect answer is not guaranteed. Its sidebar lists in-process conversation headers, while the open thread displays graph-state messages. Browser refresh keeps the server running, so headers and messages remain; restarting the server clears both. Step 1 adds web search and the tool-result loop. The earlier graph diagram shows the target architecture, not the starting graph. At the start checkpoint, graph state resides in MemorySaver, so restarting the server loses it; long-term memory loading and persistence are not implemented yet. The completed deployed application includes the later steps.</aside>
+  <aside class="notes">The starting application supports streamed chat but has no tools or web-search capability. It answers from learned, parametric knowledge and supplied conversation context, not live evidence. Current-event answers can be stale, incorrect, or appropriately uncertain; an incorrect answer is not guaranteed. Its sidebar lists in-process conversation headers, while the open thread displays graph-state messages. Browser refresh keeps the server running, so headers and messages remain; restarting the server clears both. Step 1 adds web search and the tool-result loop. The earlier diagram shows the target agent capabilities, not the starting graph. At the start checkpoint, graph state resides in MemorySaver, so restarting the server loses it; long-term memory loading and persistence are not implemented yet. The completed deployed application includes the later steps.</aside>
+</section>
+
+<section class="dark columns three stack-slide" data-template="31" data-background-color="#001e2b">
+  <h2>THE STACK: CLAUDE MODELS ON AMAZON BEDROCK</h2>
+  <div class="column"><span class="number compact">MODEL</span><h3>Claude on Amazon Bedrock</h3><p>Claude Sonnet 4.6 for chat.<br>Claude Haiku 4.5 for extraction.<br>Bedrock Converse API.</p></div>
+  <div class="column"><span class="number compact">APP</span><h3>UI, graph, and tools</h3><p>Next.js + TypeScript on Vercel.<br>LangGraph orchestrates the agent.<br>Tavily supplies web search.</p></div>
+  <div class="column"><span class="number compact">DATA</span><h3>MongoDB Atlas + Voyage AI</h3><p>Voyage AI voyage-4 embeddings.<br>Atlas Automated Embedding.<br>LangGraph MongoDBSaver.</p></div>
+  <aside class="notes">The application uses Claude Sonnet through Amazon Bedrock for chat and Claude Haiku for memory extraction. CHAT_MODEL and EXTRACTION_MODEL select Bedrock cross-region inference profile IDs. The shared model factory uses ChatBedrockConverse from @langchain/aws with AWS region and credentials; tool calling, streamed output, and structured extraction use the Converse integration. Vercel hosts the Next.js application; AWS Bedrock supplies inference. LangGraph coordinates the agent, and Tavily provides web search. MongoDB Atlas stores application data and checkpoints. Atlas Automated Embedding uses Voyage voyage-4 for semantic retrieval, separately from the generative model.</aside>
 </section>
 
 <section class="dark step-slide" data-template="85" data-background-color="#001e2b">
@@ -192,6 +204,22 @@ builder.compile({ checkpointer });</code></pre><p>Store headers and checkpoints 
   <aside class="notes">Step 3 extracts durable facts from new human and assistant text after the extraction watermark. Tool calls and results are excluded so web-search content does not become a personal fact. Structured model output is validated before persistence. Records include owner, source conversation, category, importance, timestamps, and status. The watermark advances only after successful processing. The displayed JSON is illustrative rather than a complete memory record. Extraction can make mistakes, so memory needs correction and deletion paths.</aside>
 </section>
 
+<section class="light memory-slide" data-template="29" data-background-color="#fdfff5">
+  <h2>TWO PATHS TO PERSONAL CONTEXT</h2>
+  <div class="memory-comparison">
+    <div class="memory-row">
+      <div class="memory-scope"><h3>Profile queries</h3><p>Important facts.</p></div>
+      <div class="memory-details"><h3>Load the user’s profile</h3><p>Retrieve important active facts<br>with an owner-filtered query.<br>No wait for embeddings.</p></div>
+    </div>
+    <div class="memory-row">
+      <div class="memory-scope"><h3>Vector Search</h3><p>Relevant facts.</p></div>
+      <div class="memory-details"><h3>Retrieve by meaning</h3><p>Search using the last three human turns.<br>Filter by the current owner and active status.<br>Combine and de-duplicate both paths.</p></div>
+    </div>
+  </div>
+  <p class="small memory-scope-note">Retrieved facts → prompt context → personalized answer. No model retraining.</p>
+  <aside class="notes">Stored facts become useful when retrieval selects personal context and supplies it to the LLM before answering. A document query loads important active profile facts; vector search finds facts related to the latest three human turns. Both filter by owner. The combined context is de-duplicated, and retrieval failures do not stop chat. A profile query can find a newly stored fact before its vector is searchable. These operations run automatically in a graph node, not as model-selected tools, and do not change the model's weights.</aside>
+</section>
+
 <section class="dark step-slide" data-template="85" data-background-color="#001e2b">
   <span class="chapter">04</span><h2>RECALL<br>PERSONAL<br>CONTEXT</h2>
   <div class="step-detail"><h3>Agent memory is a RAG app</h3><pre><code class="language-typescript">$vectorSearch: {
@@ -208,40 +236,20 @@ builder.compile({ checkpointer });</code></pre><p>Store headers and checkpoints 
   <aside class="notes">Step 4 uses semantic retrieval to find relevant user memories, including when the query uses different words. Atlas Automated Embedding uses Voyage AI voyage-4 to process indexed memory content and search text. The query supplies text directly: Atlas handles vector generation, so this app needs no embedding SDK. The autoEmbed field in the index selects voyage-4, while the query selects the index and applies owner filters. The vector query pre-filters by userId and active status inside the search operation. The current recall score floor of 0.65 is an application heuristic, not a universal relevance threshold. Embedding and indexing are asynchronous, so newly stored text may not be immediately searchable. Relevant file: src/lib/agent.ts.</aside>
 </section>
 
-<section class="light memory-slide" data-template="29" data-background-color="#fdfff5">
-  <h2>TWO PATHS TO PERSONAL CONTEXT</h2>
-  <div class="memory-comparison">
-    <div class="memory-row">
-      <div class="memory-scope"><h3>Profile queries</h3><p>Important facts.</p></div>
-      <div class="memory-details"><h3>Load the user’s profile</h3><p>Retrieve top active memories<br>with an indexed document query.<br>No wait for embeddings.</p></div>
-    </div>
-    <div class="memory-row">
-      <div class="memory-scope"><h3>Vector Search</h3><p>Relevant facts.</p></div>
-      <div class="memory-details"><h3>Retrieve by meaning</h3><p>Search using the last three human turns.<br>Filter by the current owner and active status.<br>Combine and de-duplicate both paths.</p></div>
-    </div>
-  </div>
-  <p class="small memory-scope-note">Both paths filter by owner. If recall fails, chat continues without memory.</p>
-  <aside class="notes">Personal context combines a document query for important active profile facts and vector search for facts related to the latest three human turns. Both filter by owner. The combined context is de-duplicated, and retrieval failures do not stop chat. A profile query can find a newly stored fact before its vector is searchable. The memories-used UI exposes retrieved context. These operations run in a graph node rather than as model-selected tools in this application.</aside>
-</section>
-
-<section class="dark step-slide" data-template="85" data-background-color="#001e2b">
-  <span class="chapter">05</span><h2>MANAGE<br>CHANGING<br>FACTS</h2>
-  <div class="step-detail"><h3>Insert · skip · supersede</h3><p>New fact → insert.<br>Duplicate fact → skip.<br>Changed fact → supersede.</p><pre><code class="language-text">Old: I live in Toronto
-  status: superseded
-  supersededBy → new record
-
-New: I live in Montréal
-  status: active
-  supersedes → old record</code></pre></div>
-  <aside class="notes">Step 5 manages memory with insert, skip, and supersede actions. New facts are inserted, duplicates can be skipped, and changed facts can replace earlier active records while preserving supersedes and supersededBy lineage. Step 5 uses semantic neighbors, recent-write checks, and a structured LLM relation comparison so related but distinct facts can coexist. The completed checkpoint matches the reference app implementation. Similarity alone does not establish contradiction. The current two-document lineage update is not atomic. Relevant files: src/lib/memory.ts and src/lib/persistence.ts.</aside>
+<section class="light columns three maintenance-slide" data-template="32" data-background-color="#fdfff5">
+  <h2>MEMORIES NEED MAINTENANCE</h2>
+  <div class="column"><span class="number compact">NEW</span><h3>Insert</h3><p>Store a useful new fact.<br>Keep its owner and source.</p></div>
+  <div class="column"><span class="number compact">SAME</span><h3>Skip</h3><p>Avoid storing a duplicate.<br>Keep the existing fact.</p></div>
+  <div class="column"><span class="number compact">CHANGED</span><h3>Supersede</h3><p>Replace an outdated fact.<br>Preserve its history.</p></div>
+  <aside class="notes">Memory maintenance distinguishes new, duplicate, and changed facts through insert, skip, and supersede actions. The completed application includes these decisions, beyond the four-step extraction-and-recall workflow. Semantic neighbors and recent writes supply candidates for a structured model comparison; similarity alone does not establish contradiction, and compatible facts can coexist. Supersedes and supersededBy pointers preserve lineage. The two-document lineage update is not atomic. The repository retains step-5 and final for exploring the completed implementation. Relevant files: src/lib/memory.ts and src/lib/persistence.ts.</aside>
 </section>
 
 <section class="light columns three" data-template="32" data-background-color="#fdfff5">
   <h2>PROVE IT FROM THE USER’S POINT OF VIEW</h2>
   <div class="column"><span class="number">01</span><h3>Persistence</h3><p>Send a message.<br>Restart the server.<br>Reopen the same conversation.</p></div>
   <div class="column"><span class="number">02</span><h3>Personalization</h3><p>State a durable fact.<br>Start a fresh conversation.<br>Ask a related question.</p></div>
-  <div class="column"><span class="number">03</span><h3>Isolation and lineage</h3><p>Switch to another persona.<br>Confirm memories stay separate.<br>Update a fact and inspect its history.</p></div>
-  <aside class="notes">The completed workflow demonstrates durable thread state, recall in a fresh conversation, owner isolation, and memory supersession. A server restart tests checkpoint durability. A fresh thread tests long-term memory rather than only conversation context. Switching personas tests owner filtering, but the persona cookie is a learning-app switcher, not authentication. Newly extracted memories may need time before vector retrieval can find them. Request limits and access controls do not replace production identity management or provider spending controls.</aside>
+  <div class="column"><span class="number">03</span><h3>Isolation</h3><p>Switch to another persona.<br>Confirm memories stay separate.<br>Personal context belongs to its owner.</p></div>
+  <aside class="notes">The four-step workflow demonstrates durable thread state, recall in a fresh conversation, and owner isolation. A server restart tests checkpoint durability. A fresh thread tests long-term memory rather than only conversation context. Switching personas tests owner filtering, but the persona cookie is a learning-app switcher, not authentication. Newly extracted memories may need time before vector retrieval can find them. Request limits and access controls do not replace production identity management or provider spending controls.</aside>
 </section>
 
 <section class="dark columns three recap" data-template="31" data-background-color="#001e2b">
@@ -260,10 +268,9 @@ New: I live in Montréal
   <aside class="notes">Start your Skill Badge journey at https://mdb.link/riv-2026-badge. The course is https://learn.mongodb.com/courses/ai-agents-with-mongodb. Apply the session's concepts and complete the course requirements to earn the badge; attendance alone does not establish completion.</aside>
 </section>
 
-<section class="dark demo-slide" data-template="6" data-background-color="#001e2b">
+<section class="dark demo-slide closing-slide" data-template="6" data-background-color="#001e2b">
   <p class="eyebrow">AWS re:Invent 2026</p>
   <h2>THANK YOU</h2>
-  <p class="demo-description">Néstor Daza · <a href="https://www.extensa.io/" target="_blank" rel="noopener noreferrer">extensa.io</a></p>
   <aside class="notes">Thank you for exploring agent state, tools, and personal memory with Claudius Minor. Continue learning through https://landing.mdb.link/riv-2026 and https://mdb.link/riv-2026-badge. More resources from Néstor Daza: https://www.extensa.io/.</aside>
 </section>
 

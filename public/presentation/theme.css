@@ -22,6 +22,7 @@ body{margin:0;background:var(--navy)}
 .reveal .title-slide .subtitle{position:absolute;left:54px;top:470px;color:var(--paper)}
 .reveal .demo-slide .eyebrow{position:absolute;left:54px;top:100px;font-size:27px;color:var(--green)}
 .reveal .demo-slide h2{left:54px;top:166px;font-size:108px;line-height:.84}
+.reveal .closing-slide h2{top:220px;width:972px;font-size:200px;line-height:.9}
 .reveal .demo-description{position:absolute;left:54px;top:390px;font-size:21px}
 .reveal .demo-app-link{position:absolute;left:54px;top:490px;font-size:21px;color:var(--green)}
 .reveal .intro-art{position:absolute;left:54px;top:114px;width:330px;height:380px;color:var(--green)}
@@ -47,15 +48,8 @@ body{margin:0;background:var(--navy)}
 .reveal .statement .emphasis{font-weight:600;margin-top:58px}
 .reveal .statement .emphasis:first-child{margin-top:0}
 .reveal .split-detail{position:absolute;left:567px;top:164px;width:459px}
-.reveal .workflow-example-heading{position:absolute;left:567px;top:164px}
-.reveal .workflow-row{position:absolute;left:54px;width:972px;display:grid;grid-template-columns:465px 459px;column-gap:48px;align-items:start}
-.reveal .workflow-row.deterministic{top:220px}
-.reveal .workflow-row.non-deterministic{top:350px}
-.reveal .workflow-row .workflow-case{font-size:30px;line-height:1.15}
-.reveal .workflow-row.non-deterministic .workflow-case{font-weight:600}
-.reveal .agent-highlight{color:var(--green)}
-.reveal .workflow-row .workflow-example{font-size:21px;line-height:1.4}
-.reveal .workflow-safeguards{position:absolute;left:567px;top:490px;font-style:italic}
+.reveal .agent-criteria{position:absolute;left:54px;top:180px;width:920px;display:grid;gap:42px;padding-left:30px;margin:0;font-size:30px;line-height:1.35}
+.reveal .agent-criteria li::marker{color:var(--forest)}
 .reveal .split-detail h3{margin-bottom:24px}
 .reveal .split-detail p{margin-bottom:20px;font-size:18px}
 .reveal .split-detail p.small{font-size:16px}
@@ -69,16 +63,7 @@ body{margin:0;background:var(--navy)}
 .reveal .memory-scope-note{position:absolute;left:54px;top:545px;color:var(--forest)}
 .reveal .small{font-size:16px;line-height:1.45}
 .reveal .project-links{display:grid;gap:12px;margin-top:24px;font-size:18px;line-height:1.3;color:var(--forest)}
-.reveal .lead{position:absolute;left:54px;top:172px;font-size:30px;line-height:1.05}
-.reveal .flow{position:absolute;left:54px;top:280px;width:972px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.reveal .node{border:1px solid var(--green);padding:22px 16px;font-size:21px;white-space:nowrap}
-.reveal .start{border:0;padding-left:0}
-.reveal .agent-node{background:var(--green);color:var(--navy)}
-.reveal .arrow{color:var(--green);font-size:30px}
-.reveal .loop{position:absolute;left:571px;top:83px;display:flex;align-items:center;gap:25px;color:var(--green);font-size:24px;border-bottom:1px solid var(--green);padding-bottom:15px}
-.reveal .flow-caption{position:absolute;left:54px;top:455px;font-size:21px}
-.reveal .article-link{position:absolute;left:54px;top:560px;font-size:16px;color:var(--forest)}
-.reveal .dark .article-link{color:var(--green)}
+.reveal .agent-diagram{position:absolute;left:54px;top:145px;width:972px;height:430px;max-width:none;max-height:none}
 .reveal .chapter{position:absolute;left:54px;top:0;font-size:195px;line-height:1.3;color:var(--paper)}
 .reveal .step-slide h2{left:54px;top:192px;font-size:108px;line-height:.84;width:505px;color:var(--paper)}
 .reveal .step-detail{position:absolute;left:567px;top:70px;width:459px}

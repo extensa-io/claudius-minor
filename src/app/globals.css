@@ -67,14 +67,13 @@ form button,.memory button{border:0;background:var(--green);color:white;border-r
 .access-screen{min-height:100dvh;display:grid;place-items:center;padding:24px}
 .access-form{width:min(100%,400px);display:grid;gap:16px;padding:28px;background:white;border:1px solid var(--line);border-radius:12px}
 .access-form h1,.access-form p{margin:0}
-.access-form input,.reset-dialog input{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.access-form input{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font:inherit}
 .access-form button{padding:12px}
 .access-form .site-footer{padding:16px 0 0;background:none}
 .reset-backdrop{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:24px;background:#19212b80}
 .reset-dialog{width:min(100%,460px);padding:28px;background:white;border-radius:12px;box-shadow:0 16px 60px #0003}
 .reset-dialog h2{margin-top:0;font-size:21px}
 .reset-dialog p{line-height:1.6;color:var(--muted)}
-.reset-dialog form{display:grid;gap:14px}
 .reset-actions{display:flex;justify-content:flex-end;gap:10px}
 .reset-actions button{padding:10px 14px;background:#eef2f3;color:var(--ink)}
 .reset-actions .confirm-reset{background:#a32d2d;color:white}

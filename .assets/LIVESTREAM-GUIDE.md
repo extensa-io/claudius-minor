@@ -1,6 +1,6 @@
 # Claudius Minor at AWS re:Invent 2026
 
-This is the single event runbook for the prepared checkpoint walkthrough. In the 25-minute lightning-talk cut, show each small code diff, load the next Git tag, and demonstrate the new behavior on air. The tag switch changes the running app's source; no improvised typing or deployment is required.
+This is the single event runbook for the prepared checkpoint walkthrough. The 25-minute cut has four live changes: search, durable conversations, extraction, and recall. Show each small code diff, load the next Git tag, and demonstrate the new behavior. End the live build at `step-4`. Explain memory maintenance briefly without another diff, restart, or model call. The tag switch changes the running app's source; no improvised typing or deployment is required.
 
 For slide controls, source files, PDF export, and badge coverage, see [PRESENTATION-GUIDE.md](PRESENTATION-GUIDE.md).
 
@@ -26,12 +26,14 @@ Session resources: https://landing.mdb.link/riv-2026. Badge enrollment: https://
 | `step-2` | MongoDB conversation headers and MongoDBSaver make the entire conversation durable |
 | `step-3` | Extraction reads new conversation text and inserts memories |
 | `step-4` | Owner-filtered profile and vector recall supply prompt context |
-| `step-5` | Duplicate decisions and supersession lineage replace insert-only persistence |
-| `final` | Completed reference app snapshot, not a sixth lesson |
+| `step-5` | Optional follow-up: duplicate decisions and supersession lineage replace insert-only persistence |
+| `final` | Completed reference app snapshot for preflight and follow-up, not an on-air transition |
 
 The rebuilt checkpoint tags use the shared Bedrock model factory, patched Next.js version, AWS re:Invent 2026 slides, and current runtime credentials. Fetch the replaced tags with `git fetch origin --tags --force` before rehearsal. An existing live worktree stays on its old commit until you deliberately switch; stop its server and inspect local edits first.
 
-The rebuilt checkpoints use the current app's UI, dependencies, credential validation, scripts, and safeguards throughout. All five lesson capabilities are withheld at `start`. Step 5 restores the reference app's recent-write checks and structured memory-relation comparison. The checkpoints include the latest slides, lock-aware `db:reset`, and access-code validation with no minimum length. Use the hosted slides during the event so tag switching cannot interrupt the presentation. `step-5`, `final`, and the reference `main` commit have identical file trees. Lineage writes are not an atomic multi-document transaction.
+The published checkpoints were built from reference commit `ac5693e`; `step-5` and `final` match that tree. Later changes on `main`, including the dated access bypass, button-only reset confirmation, and four-change deck, do not propagate to existing tags. The checkpoints share Bedrock inference, dependencies, lock-aware `db:reset`, and exact access-code validation with no minimum length. Configure `APP_ACCESS_CODE` for every checkpoint. Use hosted slides from current `main` during the event so tag switching cannot interrupt the presentation or revert the deck.
+
+All five lesson capabilities remain withheld at `start`. Step 5 adds recent-write checks and structured memory-relation comparison, but stays outside the 25-minute live build. Its lineage writes are not an atomic multi-document transaction.
 
 ## Prepare the local worktree
 
@@ -91,8 +93,9 @@ git difftool --tool=vscode start step-1 -- src/lib/agent.ts src/lib/prompt.ts
 git difftool --tool=vscode step-1 step-2 -- src/lib/agent.ts src/lib/conversation-store.ts
 git difftool --tool=vscode step-2 step-3 -- src/lib/extraction.ts src/lib/persistence.ts
 git difftool --tool=vscode step-3 step-4 -- src/lib/agent.ts
-git difftool --tool=vscode step-4 step-5 -- src/lib/memory.ts src/lib/persistence.ts
 ```
+
+These are the four on-air transitions. The memory-maintenance checkpoint remains available for optional follow-up, not this rehearsal sequence.
 
 ### Credentials and database isolation
 
@@ -103,6 +106,7 @@ The new worktree does not inherit `.env`. Restore your private walkthrough backu
 - `CHAT_MODEL`: the Bedrock model ID configured for chat.
 - `EXTRACTION_MODEL`: the Bedrock model ID configured for memory extraction.
 - `TAVILY_API_KEY`: web-search credentials.
+- `APP_ACCESS_CODE`: the private code to enter after refreshing the checkpoint app. Set it explicitly so access stays consistent across tags. The dated bypass variables work on current `main`, not the published checkpoint snapshots.
 
 The database accessor and MongoDBSaver explicitly select `claudius-minor-app`. Changing only the URI's database suffix does not isolate two apps on the same cluster. A separate cluster provides isolation; when sharing the database, reset affects both apps and concurrent mutations compete for the shared lock. Allow connections from the presenter's network and confirm Atlas supports the required Automated Embedding index.
 
@@ -139,28 +143,29 @@ Skipped tests do not verify a service. Unit tests do not prove provider behavior
 
 ## 25-minute lightning-talk schedule
 
-This is the authoritative on-air schedule. The 24-slide deck uses 1-based numbering, including the title. Move briskly through the concepts, then spend ten minutes showing all five code changes. Public slide notes explain concepts and resources; they contain no presenter instructions.
+This is the authoritative on-air schedule. The 23-slide deck uses 1-based numbering, including the title. Four live changes occupy nine minutes, with extra time for extraction and recall. The retrieval concept bridge and memory-maintenance explanation each take 30 seconds. Plan to finish at 21:30 and reserve the remaining 3:30 for service latency and recovery. Public slide notes explain concepts and resources; they contain no presenter instructions.
 
-| Minutes | Slides and activity |
+| Elapsed time | Slides and activity |
 |---|---|
-| 0–1 | 1–4, title, introduction, and quick badge/resource QR invitation |
-| 1–2 | 5–6, the app and model/data stack |
-| 2–5 | 7–9, reasoning, tools, memory, fixed workflows, and task/data/tool planning |
-| 5–7 | 10–11, access-pattern modeling, graph loop, and LLM-versus-code responsibilities |
-| 7–8 | 12, starting app: streamed chat, no tools |
-| 8–10 | 13, Step 1: show the tool diff, switch to `step-1`, verify live search |
-| 10–11 | 14–15, MongoDB/Voyage roles and short-term versus cross-thread memory |
-| 11–13 | 16, Step 2: show durable checkpoints, switch to `step-2`, restart and restore a thread |
-| 13–15 | 17, Step 3: show extraction, switch to `step-3`, save one synthetic personal fact |
-| 15–17 | 18–19, Step 4: switch to `step-4`, demonstrate owner-filtered profile/vector recall and its two paths |
-| 17–19 | 20, Step 5: switch to `step-5`, demonstrate duplicate/changed-fact handling |
-| 19–20 | 21, connect persistence, fresh-thread recall, isolation, and lineage to user-visible proof |
-| 20–21 | 22, recap the badge concepts |
-| 21–23 | 23, hold the badge QR and course URL long enough to scan |
-| 23–24 | 24, thank-you and project link |
-| 24–25 | Recovery buffer; do not plan new material here |
+| 00:00–01:00 | 1–4, title, introduction, and quick badge/resource QR invitation |
+| 01:00–01:30 | 5, the app we are building |
+| 01:30–04:30 | 6–9, agent components, action/result loop, when to use an agent, and task/data/tool planning |
+| 04:30–05:30 | 10, starting app: one current-information question, streamed chat, no tools |
+| 05:30–06:00 | 11, the model, application, and data stack |
+| 06:00–08:00 | 12, Step 1: show the tool diff, switch to `step-1`, verify live search |
+| 08:00–09:00 | 13–14, MongoDB/Voyage roles and short-term versus cross-thread memory |
+| 09:00–11:00 | 15, Step 2: show durable checkpoints, switch to `step-2`, restart and restore a thread |
+| 11:00–13:30 | 16, Step 3: show extraction, switch to `step-3`, save one synthetic personal fact |
+| 13:30–14:00 | 17, bridge stored facts to prompt context through profile queries and Vector Search |
+| 14:00–16:30 | 18, Step 4: switch to `step-4`, demonstrate fresh-thread recall and owner isolation |
+| 16:30–17:00 | 19, explain insert, skip, and supersede; no diff, tag switch, or new request |
+| 17:00–18:00 | 20, connect the evidence already shown to persistence, personalization, and isolation |
+| 18:00–19:00 | 21, recap the badge concepts |
+| 19:00–21:00 | 22, hold the badge QR and course URL long enough to scan |
+| 21:00–21:30 | 23, thank-you |
+| 21:30–25:00 | Recovery buffer; do not plan new material here |
 
-Keep the timer visible and advance on time. Each coding slot is a hard two-minute limit: roughly 30 seconds for the diff, 30 seconds for the checkpoint switch/restart, and one minute for the behavior and explanation. Rehearse the transitions on the actual machine; if a service call stalls, name the delay, show the relevant code or stored record, and continue. Do not repeat a slow request or sacrifice a later checkpoint. The opening badge/resource slides are a brief invitation, not a second CTA; protect the longer closing badge scan. Do not add open-ended Q&A to this cut.
+Keep the timer visible and advance on time. Tools and durable-state slots have a hard two-minute limit; extraction and recall have 2:30 each. Budget roughly 30 seconds for the diff and 30 seconds for the checkpoint switch/restart, then use the remaining time for behavior and explanation. Rehearse the transitions on the actual machine; if a service call stalls, name the delay, show the relevant code or stored record, and continue. Do not repeat a slow request or sacrifice a later checkpoint. The opening badge/resource slides are a brief invitation, not a second CTA; protect the longer closing badge scan. Do not add open-ended Q&A to this cut.
 
 ### Skill badge coverage in the lightning cut
 
@@ -168,14 +173,14 @@ Teach the concepts, not the assessment wording or an answer key. The entire set 
 
 | Badge concept | Where it lands |
 |---|---|
-| Reasoning, tools, and memory; adaptive agent versus fixed workflow | 7–8 and recap 22 |
+| Reasoning, tools, and memory; adaptive agent versus fixed workflow | 6–8 and recap 21 |
 | Plan tasks, data, and tools | 9 |
-| Tools as callable functions; APIs, database queries, and vector retrieval | 9, 11, 13, and 19 |
-| The LLM selects; application code executes; graph loops through tool results | 7, 11, and 13 |
-| Personalization across threads without retraining | 15, 19, and 21 |
-| Earlier ordered turns within one session; stable thread identity and checkpoint restore | 15–16 |
+| Tools as callable functions; APIs, database queries, and vector retrieval | 7, 9, 12, and 17 |
+| The LLM selects; application code executes; graph loops through tool results | 6–7 and 12 |
+| Personalization across threads without retraining | 14, 17, and 20 |
+| Earlier ordered turns within one session; stable thread identity and checkpoint restore | 14–15 |
 
-The five live changes make the ideas concrete: tool execution, durable thread state, extraction, recall, and memory-action decisions. If time slips, compress verbal explanation rather than dropping a code change or badge concept.
+The four live changes make the ideas concrete: tool execution, durable thread state, extraction, and recall. Slide 19 preserves the memory-maintenance concept without a fifth implementation demo. If time slips, compress verbal explanation and reuse evidence already shown; do not add requests, a fifth switch, or new material to the recovery buffer.
 
 ## Checkpoint-switching process
 
@@ -205,28 +210,28 @@ Run `pnpm check` at every checkpoint during preflight, not during the broadcast.
 git status --short
 ```
 
-Review any tracked edits before proceeding. At each on-air step, stay within its two-minute slot:
+Review any tracked edits before proceeding. At each on-air step, stay within its scheduled slot: two minutes for Steps 1–2 and 2:30 for Steps 3–4.
 
 1. Name the missing capability in one sentence.
 2. Open the prepared diff in VS Code using `git difftool`; close each diff tab to advance through files. Target 30 seconds.
 3. Wait for any active chat or extraction to finish, stop the local dev server with Control+C (not Command+C on macOS), then run the step's single switch-and-start command below. Target 30 seconds; rehearse startup latency.
-4. Refresh localhost and demonstrate one rehearsed behavior for about one minute. Do not add a second request if the first is slow.
+4. Refresh localhost and demonstrate one rehearsed behavior within the remaining time. Do not add a second request if the first is slow.
 
 The `&&` starts the server only if switching succeeds. If Git refuses a switch, run `git status --short` and inspect the edits then. Do not force a switch or reset away unexpected edits. `git switch --detach` replaces tracked files with the prepared snapshot. It does not deploy anything or reset Atlas data. The untracked `.env` and ignored dependencies remain in place. Dependency files do not change between these `start` and `step-5` tags, so installation is not needed at every transition.
 
 ### Starting-app demonstration
 
-The chat header shows the snapshot's checkpoint and capability, such as `start · No tools · transient chat` or `step-2 · Durable conversations`. Check this indicator after each switch and browser refresh. The completed `step-5`, `final`, and `main` trees share the `step-5 / final · Completed app` label to preserve their identical source trees.
+The chat header shows the snapshot's checkpoint and capability, such as `start · No tools · transient chat` or `step-2 · Durable conversations`. Check this indicator after each switch and browser refresh. The completed `step-5`, `final`, and `main` apps share the `step-5 / final · Completed app` label, but current `main` has later access-policy and presentation updates.
 
 ```bash
 pnpm dev
 ```
 
-At localhost on `start`, select Angela and ask a stable knowledge question, such as `Why does the Moon have phases?` Show streamed text and the empty memory panel. Then ask one rehearsed current-event question. There is no web-search tool, no search activity, and no live evidence. Compare the answer against a trusted source prepared privately during rehearsal. It may be stale, wrong, or honestly uncertain; do not promise a hallucination or demand one.
+At localhost on `start`, select Angela and ask one rehearsed current-event question. Show streamed text and the empty memory panel. A stable knowledge question, such as `Why does the Moon have phases?`, belongs in preflight, not as an extra on-air request. There is no web-search tool, no search activity, and no live evidence. Compare the answer against a trusted source prepared privately during rehearsal. It may be stale, wrong, or honestly uncertain; do not promise a hallucination or demand one.
 
 Choose a recent, settled fact shortly before the event, for example the winner of a sporting final held last weekend or a product version released this week. Ask for the event date and source links. Verify the expected answer and retain the source URL and date in private rehearsal notes. Avoid ambiguous questions, future events, and volatile counts. If the model knows the answer by chance, it still cannot verify the fact with a live tool. Never present invented source links as evidence.
 
-Connect this to slides 10 and 11: the sidebar reads in-process conversation headers; the current thread reads MemorySaver messages. The browser sends new text and a conversation ID, not an authoritative transcript. Browser refresh does not restart the server, so both remain visible. Stop and restart the server, refresh localhost, and confirm both the sidebar entries and messages disappear. Neither is stored in MongoDB before Step 2. Users, access controls, operation locks, and usage counters still use MongoDB.
+At the starting demo on slide 10, briefly explain that the sidebar reads in-process conversation headers and the current thread reads MemorySaver messages. The browser sends new text and a conversation ID, not an authoritative transcript. Browser refresh does not restart the server, so both remain visible. During preflight, restart and confirm that both the sidebar entries and messages disappear. On air, observe this after the already-planned Step 1 switch rather than adding a separate restart. Neither is stored in MongoDB before Step 2. Users, access controls, operation locks, and usage counters still use MongoDB.
 
 ### Step 1, introduce tools
 
@@ -278,6 +283,8 @@ Tell Angela: `I live in Toronto and I am learning pottery.` Wait for extraction 
 
 ### Step 4, relevant recall
 
+Before the code, show slide 17 for 30 seconds. Explain that saved facts are not automatically useful context: profile queries and Vector Search retrieve owner-filtered facts and supply them to the prompt. The existing two-path comparison now bridges extraction and recall rather than following the implementation. Then advance to slide 18.
+
 Display:
 
 ```bash
@@ -290,29 +297,21 @@ Close the diff tab when finished. Explain profile queries, vector search with ow
 git switch --detach step-4 && pnpm dev
 ```
 
-Ask Angela a pottery-related question in a fresh conversation. Inspect the memories-used indicator. Switch to Betty and confirm Angela's facts are absent. Distinguish profile recall from vector recall: a document query may find a fact before its embedding becomes searchable. The persona cookie is a demo switcher, not authentication.
+Ask Angela a pottery-related question in a fresh conversation. Inspect the memories-used indicator. This cross-thread recall is the live build's payoff. Switch to Betty and confirm Angela's facts are absent in the memory panel; do not add another chat request. Distinguish profile recall from vector recall: a document query may find a fact before its embedding becomes searchable. The persona cookie is a demo switcher, not authentication.
 
-### Step 5, changed facts and lineage
+### Memory maintenance, concept only
 
-Display:
+Stay on `step-4`. Show slide 19 and spend no more than 30 seconds explaining:
 
-```bash
-git difftool --tool=vscode step-4 step-5 -- src/lib/memory.ts src/lib/persistence.ts
-```
+> Memories also need maintenance. New facts are inserted, duplicates are skipped, and changed facts supersede older records. The completed app includes that logic.
 
-Close each diff tab to advance through the implementation and test changes. Explain insert, skip, supersede, and the lineage pointers. The prepared diff enables previously skipped action tests; no manual test editing is required. Stop the server, then:
-
-```bash
-git switch --detach step-5 && pnpm dev
-```
-
-Tell Angela: `I now live in Montréal instead of Toronto.` After extraction and indexing catch up, inspect the new active record and the superseded record's lineage. Semantic neighbors and recent writes supply comparison candidates. Exact duplicates are skipped, and a structured model comparison distinguishes replacement from compatible facts. The lineage update is not an atomic transaction.
+Do not open a diff, switch to `step-5`, or submit a changed-fact request. The local checkpoint still uses insert-only persistence, so do not imply it can already skip or supersede records. The repository retains `step-5` and `final` for follow-up study. Similarity alone does not prove contradiction; the completed implementation compares facts and preserves lineage, with non-atomic two-document updates.
 
 ## End-to-end proof and close
 
-Use the completed local checkpoint to demonstrate durability, fresh-thread recall, persona isolation, and supersession. The hosted app is a fallback, not the next checkpoint. The completed checkpoint matches the reference app code; databases and runtime configuration remain separate.
+End the live build at `step-4`. On slide 20, connect the evidence already shown to durability, fresh-thread recall, and persona isolation. Do not repeat the demonstrations or claim supersession was demonstrated. The hosted completed app is a fallback, not the next checkpoint; keep its broader capabilities distinct from the four-step local build.
 
-On slide 23, keep the supplied badge QR visible and direct attendees to https://mdb.link/riv-2026-badge for the Build Agents with MongoDB Skill Badge. The course is https://learn.mongodb.com/courses/ai-agents-with-mongodb. Attendance alone does not earn the badge. Advance to Thank You for the brief sign-off.
+On slide 22, keep the supplied badge QR visible and direct attendees to https://mdb.link/riv-2026-badge for the Build Agents with MongoDB Skill Badge. The course is https://learn.mongodb.com/courses/ai-agents-with-mongodb. Attendance alone does not earn the badge. Advance to Thank You for the brief sign-off.
 
 ## Clear demo data
 
@@ -330,7 +329,8 @@ This irreversibly clears conversations, memories, checkpoints, checkpoint writes
 
 Before the event:
 
-- Rehearse all five switches in the actual live worktree with real-service checks.
+- Rehearse the four switches through `step-4` in the actual live worktree with real-service checks. Time the full talk and target a 21:30 finish.
+- Keep the memory-maintenance explanation to 30 seconds. Do not rehearse a fifth on-air transition.
 - Confirm the selected cluster and database. If shared with the hosted app, keep all data disposable and synthetic, and avoid concurrent hosted chats.
 - Open hosted slides, localhost, the live-worktree editor, and the hosted fallback.
 - Allow slide-view popups and test navigation and notes.
