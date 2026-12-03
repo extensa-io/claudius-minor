@@ -1,4 +1,4 @@
 export const DEMO_STAGE = {
-  tag: "step-5 / final",
+  tag: "final",
   label: "Completed app",
 } as const;

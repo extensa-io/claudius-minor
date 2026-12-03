@@ -35,7 +35,7 @@ Vitest unit tests run without network access. Cover memory action decisions, ext
 
 ## Livestream workflow
 
-Keep the `main` branch complete. Build `livestream` from it with a linear set of commits tagged `start`, `step-1`, `step-2`, `step-3`, `step-4`, `step-5`, and `final`. Each step must have a small diff and make its corresponding failing tests pass. `start` has no tools or web-search instruction. Step 1 introduces tools; Steps 2–5 introduce durable checkpoints, extraction, recall, and action decisions. Memory retrieval, extraction persistence, and action decisions at `start` are deliberate readable TODO stubs. `final` must match `main`. Keep all five learning checkpoints, but the 25-minute AWS re:Invent 2026 presentation demonstrates only Steps 1–4. Explain memory maintenance briefly without a fifth live diff, restart, or request.
+Keep the `main` branch complete. Build `livestream` from it with a linear set of commits tagged `start`, `step-1`, `step-2`, `step-3`, and `final`. Keep exactly three numbered lesson tags. Step 1 introduces tools; Step 2 adds durable conversation headers and checkpoints; Step 3 enables extraction, owner-scoped inserts, and recall together. `start` has no tools or web-search instruction. Memory retrieval and extraction persistence remain readable TODO stubs until Step 3. Memory-action decisions remain stubs through Step 3; the `final` bookend restores the completed app and must match `main`. Preserve the shared UI, slides, Bedrock model factory, dependencies, access policy, and safeguards throughout. The presentation demonstrates three live changes and explains maintenance briefly without another live diff, restart, or request.
 
 ## Instructional code
 

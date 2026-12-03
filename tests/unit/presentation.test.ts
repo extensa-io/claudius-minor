@@ -21,8 +21,8 @@ function heading(slide: string) {
 }
 
 describe("AWS re:Invent 2026 presentation", () => {
-  it("keeps 23 slides with the agent diagram early and retrieval before recall code", () => {
-    expect(slides).toHaveLength(23);
+  it("keeps 22 slides with a personal-memory flow before the combined implementation", () => {
+    expect(slides).toHaveLength(22);
     expect(slides.map(heading)).toEqual([
       "BUILD YOUR OWN PERSONAL CHATBOT ASSISTANT",
       "HELLO, I’M NÉSTOR",
@@ -39,9 +39,8 @@ describe("AWS re:Invent 2026 presentation", () => {
       "MONGODB MEMORY, POWERED BY VOYAGE AI",
       "SHORT-TERM AND LONG-TERM MEMORY",
       "DURABLE CHAT STATE",
-      "WRITE USEFUL MEMORIES",
-      "TWO PATHS TO PERSONAL CONTEXT",
-      "RECALL PERSONAL CONTEXT",
+      "PERSONAL MEMORY ACROSS CONVERSATIONS",
+      "PERSONAL MEMORY",
       "MEMORIES NEED MAINTENANCE",
       "PROVE IT FROM THE USER’S POINT OF VIEW",
       "TAKE THESE CONCEPTS WITH YOU",
@@ -115,40 +114,46 @@ describe("AWS re:Invent 2026 presentation", () => {
       "Tasks with a high tolerance for cost and latency.",
     ])
       expect(criteria).toContain(criterion);
-    const bridge = slides[16]!;
-    expect(bridge).toContain("Load the user’s profile");
-    expect(bridge).toContain("Retrieve by meaning");
-    expect(bridge).toContain("owner-filtered query");
-    expect(bridge).toContain("No wait for embeddings");
-    expect(bridge).toContain(
-      "Retrieved facts → prompt context → personalized answer",
-    );
-    expect(bridge).toContain("No model retraining");
+    const flow = slides[15]!;
+    for (const node of [
+      "Conversation",
+      "Extract + store",
+      "Retrieve",
+      "Answer",
+    ])
+      expect(flow).toContain(`<h3>${node}</h3>`);
+    expect(flow).toContain("Profile queries +");
+    expect(flow).toContain("Vector Search");
+    expect(flow).toContain("Both paths filter by owner and active status");
+    expect(flow).toContain("not model retraining");
+    expect(slides[16]).toContain("extractMemories");
+    expect(slides[16]).toContain("persistCandidate");
+    expect(slides[16]).toContain("assembleMemoryBlock");
   });
 
-  it("limits the live walkthrough to four changes and keeps maintenance conceptual", () => {
+  it("limits the live walkthrough to three changes and keeps maintenance in final", () => {
     const chapters = [
       ...html.matchAll(/<span class="chapter">([^<]+)<\/span>/g),
     ].map(([, chapter]) => chapter);
-    expect(chapters).toEqual(["01", "02", "03", "04"]);
-    expect(slides[0]).toContain("Four implementation steps");
+    expect(chapters).toEqual(["01", "02", "03"]);
+    expect(slides[0]).toContain("Three implementation steps");
     for (const concept of ["bindTools", "ToolNode", "toolsCondition"])
       expect(slides[11]).toContain(concept);
     expect(slides[14]).toContain("@langchain/langgraph-checkpoint-mongodb");
-    expect(slides[15]).toContain("Exclude tool calls and results");
-    expect(slides[17]).toContain("$vectorSearch");
-    expect(slides[17]).toContain('status: { $eq: "active" }');
-    const maintenance = slides[18]!;
+    expect(slides[15]).toContain("excludes tool calls and results");
+    expect(slides[16]).toContain("userId and status");
+    const maintenance = slides[17]!;
     expect(maintenance).toContain(
-      'class="light columns three maintenance-slide"',
+      'class="dark columns three maintenance-slide"',
     );
     for (const action of ["Insert", "Skip", "Supersede"])
       expect(maintenance).toContain(`<h3>${action}</h3>`);
     expect(maintenance).not.toMatch(/class="chapter"|<pre>|<code>/);
     expect(maintenance).toContain("completed application");
     for (const proof of ["Persistence", "Personalization", "Isolation"])
-      expect(slides[19]).toContain(proof);
-    expect(slides[19]).not.toMatch(/lineage|supersession|Update a fact/);
+      expect(slides[18]).toContain(proof);
+    expect(slides[18]).not.toMatch(/lineage|supersession|Update a fact/);
+    expect(html).not.toMatch(/step-4|step-5|Step 4|four-step/);
   });
 
   it("teaches every badge concept without publishing the assessment screenshots", () => {
@@ -176,7 +181,7 @@ describe("AWS re:Invent 2026 presentation", () => {
     expect(slides[12]).toContain("Atlas Automated Embedding");
     expect(slides[12]).toContain("without an embedding SDK");
     expect(html).not.toContain("Screenshot");
-    expect(html).not.toContain("BUILD ANYTHING. CHANGE EVERYTHING.");
+    expect(html).not.toContain("AGENT TRACE");
   });
 
   it("keeps the closing slide focused on a large thank-you", () => {
@@ -185,7 +190,30 @@ describe("AWS re:Invent 2026 presentation", () => {
     expect(closing).toContain("<h2>THANK YOU</h2>");
     expect(closing).not.toMatch(/Néstor|extensa\.io|<a\b|demo-description/);
     const theme = readFileSync(resolve(root, "theme.css"), "utf8");
-    expect(theme).toMatch(/\.closing-slide h2\{[^}]*font-size:200px/);
+    expect(theme).toMatch(/\.closing-slide h2\s*\{[^}]*font-size:\s*200px/);
+  });
+
+  it("uses the memory-deck dark theme, local fonts, and MongoDB branded footer", () => {
+    const theme = readFileSync(resolve(root, "theme.css"), "utf8");
+    const engine = readFileSync(resolve(root, "presentation.js"), "utf8");
+    for (const slide of slides)
+      expect(slide).toContain('data-background-color="#001e2b"');
+    expect(theme).toMatch(/--panel:\s*#022634/);
+    expect(theme).toContain("Inter-Regular.woff2");
+    expect(theme).toContain("url(grid.svg)");
+    expect(theme).toContain(".badge-slide::before");
+    expect(theme).toContain(".deck-footer");
+    expect(html).toContain('<template id="deck-footer-template">');
+    expect(html).toContain("MongoDB.</span>");
+    expect(html).toContain("BUILD ANYTHING. CHANGE EVERYTHING.");
+    expect(engine).toContain("footerTemplate.content.cloneNode(true)");
+    expect(engine).toContain("slide.append(footer)");
+    expect(engine).toContain("progress: true");
+    expect(existsSync(resolve(root, "fonts/Inter-OFL.txt"))).toBe(true);
+    for (const [, url] of theme.matchAll(/url\(([^)]+)\)/g)) {
+      const asset = url!.replace(/["']/g, "");
+      expect(existsSync(resolve(root, asset)), asset).toBe(true);
+    }
   });
 
   it("uses the re:Invent attendee links and locally available assets", () => {

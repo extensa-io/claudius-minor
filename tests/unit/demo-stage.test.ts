@@ -8,7 +8,9 @@ describe("livestream checkpoint indicator", () => {
     expect(page).toContain('aria-label="Current livestream checkpoint"');
     expect(page).toContain("{DEMO_STAGE.tag}");
     expect(page).toContain("{DEMO_STAGE.label}");
-    expect(DEMO_STAGE.tag).toBeTruthy();
+    expect(["start", "step-1", "step-2", "step-3", "final"]).toContain(
+      DEMO_STAGE.tag,
+    );
     expect(DEMO_STAGE.label).toBeTruthy();
   });
 });

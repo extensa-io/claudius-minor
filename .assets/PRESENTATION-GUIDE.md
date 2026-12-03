@@ -10,9 +10,9 @@ Open `/slides` on the local app or deployment. It redirects to `/presentation/in
 - Home and End jump to the beginning and end; Escape opens the overview.
 - **Speaker notes (S)** opens explanatory notes, upcoming slide, and timer. Allow popups.
 - `F` toggles fullscreen; `P` toggles the visible controls.
-- URL hashes and visible counters use 1-based numbering. `#/3` opens the opening badge announcement, `#/4` the session resources, `#/7` the agent diagram, `#/8` when to use an agent, `#/10` the demo introduction, `#/11` the stack, and `#/12` the tools checkpoint. `#/15` opens durable conversations; `#/17` opens the retrieval concept bridge before the recall code at `#/18`.
+- URL hashes and visible counters use 1-based numbering. `#/3` opens the opening badge announcement, `#/4` the session resources, `#/7` the agent diagram, `#/8` when to use an agent, `#/10` the demo introduction, `#/11` the stack, and `#/12` the tools checkpoint. `#/15` opens durable conversations; `#/16` opens the personal-memory flow before the combined implementation at `#/17`.
 
-The 25-minute AWS re:Invent 2026 deck contains 23 slides and four live changes: search, durable conversations, extraction, and recall. The agent diagram follows the components slide. The stack follows the starting-app demo, immediately before the tools checkpoint. The two-path retrieval explanation bridges extraction and recall, rather than appearing after the code. Slide 19 is a brief memory-maintenance concept slide, not a fifth coding step. Slide 20 connects the demonstrated persistence, personalization, and isolation. The live build ends at `step-4`; `step-5` and `final` remain available for follow-up. The runbook targets a 21:30 finish with 3:30 of recovery buffer and longer extraction/recall slots. Slide 3 duplicates the closing badge CTA to announce the opportunity after the personal introduction. Slide 4 links to https://landing.mdb.link/riv-2026. The supplied `.assets/qr-riv.png` replaces `resources-qr.png`, and `.assets/qr-badge.png` replaces `badge-qr.png`, without modifying either supplied image. The resource and badge links follow the event landing page, not the previous event's URLs. All three QR slides share a larger, bold URL style. Notes are public learning material, not a presenter script: keep them free of personal reminders, timing cues, rehearsal instructions, and assessment answers.
+The 25-minute AWS re:Invent 2026 deck contains 22 slides and three live changes: search tools, durable conversations, and personal memory. The agent diagram follows the components slide, and the stack follows the starting-app demo. Slide 16 explains conversation → extract/store → retrieve → answer; slide 17 implements extraction and recall together as Step 3. Slide 18 explains maintenance briefly, and slide 19 connects persistence, personalization, and isolation. The live build ends at `step-3`; `final` contains the completed maintenance implementation. The runbook targets a 20-minute finish with five minutes of recovery buffer. Slide 3 duplicates the closing badge CTA to announce the opportunity after the personal introduction. Slide 4 links to https://landing.mdb.link/riv-2026. The supplied `.assets/qr-riv.png` replaces `resources-qr.png`, and `.assets/qr-badge.png` replaces `badge-qr.png`, without modifying either supplied image. The resource and badge links follow the event landing page, not the previous event's URLs. All three QR slides share a larger, bold URL style. Notes are public learning material, not a presenter script: keep them free of personal reminders, timing cues, rehearsal instructions, and assessment answers.
 
 ## Standalone serving and PDF
 
@@ -32,7 +32,8 @@ For PDF export, open `/presentation/index.html?print-pdf` in Chromium, wait for 
 |---|---|
 | `public/presentation/index.html` | Slide content and attendee-friendly notes |
 | `public/presentation/theme.css` | Fonts, colors, layout, and printing styles |
-| `public/presentation/presentation.js` | Reveal.js configuration and controls |
+| `public/presentation/presentation.js` | Reveal.js configuration, controls, and per-slide branded footer |
+| `public/presentation/grid.svg` | Local curved-grid artwork for titles, checkpoints, and closing |
 | `public/presentation/vendor/` | Bundled Reveal.js runtime and plugins |
 | `public/presentation/fonts/` | Font files and OFL licenses |
 | `src/app/slides/page.tsx` | Redirect to the standalone deck |
@@ -44,19 +45,19 @@ Reveal.js is a development dependency because runtime assets are vendored. After
 
 ## Visual design
 
-Reference: `.assets/2026 10 MongoDB Presentation Template.pdf`, 720 × 405 PDF points. The canvas is 1080 × 607.5, a 1.5× scale. Fonts and initial coordinates came from the PDF; subsequent layout refinements follow the approved deck.
+Reference: [mongodb-developer/memory-deck](https://github.com/mongodb-developer/memory-deck), inspected at commit `ca5e51b`. The deck adopts its visual language while retaining Reveal.js and a 1080 × 607.5 canvas. The content, 22-slide sequence, three live changes, and event QR destinations stay specific to Claudius Minor.
 
-- Special Gothic body text, Special Gothic Condensed One headings, Source Code Pro code.
-- Navy `#001E2B`, green `#00ED64`, paper `#FDFFF5`, forest `#00684A`.
-- Standard content heading at x54/y61 and body starting at y164.
-- Three-column positions at x54, x418, and x783.
-- Split-content columns at x54 and x567.
-- Checkpoint dividers use large left-hand type and right-hand explanation/code.
-- Badge CTA uses a large left-hand headline, a discrete supplied skill-badge image, and right-hand QR/link.
-- Introduction uses native text and SVG rather than the low-resolution reference slide image.
-- Presentation uses the app's `/icon.svg` favicon.
+- Inter body text, Special Gothic Condensed One headings, and Source Code Pro code. All fonts and OFL licenses are local.
+- Navy `#001E2B` throughout, green `#00ED64` headings, white text, and blue/amber/purple accents.
+- Rounded panels use `#022634` with subtle `#1C4252` borders. Code uses boxed panels and colored syntax.
+- Standard content headings start at x54/y48. Three cards start at x54, x384, and x714.
+- Title, checkpoint, and closing slides use a subtle curved-grid SVG background.
+- Checkpoints pair a large green chapter number and white headline with a right-hand code panel.
+- Badge CTAs pair the supplied badge artwork with a green right-hand panel containing the headline, supplied QR, and attendee link. The resources QR keeps a dark split layout.
+- The requested MongoDB footer includes the leaf/wordmark, “BUILD ANYTHING. CHANGE EVERYTHING.”, and the slide count. The script clones it into each slide so it also appears on every PDF page.
+- The enlarged thank-you stays free of the presenter name/link. The app's `/icon.svg` remains the favicon.
 
-Do not introduce corporate logos, slogans, or branded footers. Technical product names, the presenter affiliation, and the specifically requested skill-badge artwork are allowed. Do not publish the template as raster backgrounds. Different text and browser rendering prevent a literal pixel-perfect PDF match.
+Keep branding limited to this requested footer and supplied badge artwork. Do not import the reference deck's simulated agent trace, example metrics, application claims, or presentation engine. The styling does not establish pixel-perfect correspondence with a different-content reference deck.
 
 ## Badge coverage
 
@@ -64,16 +65,16 @@ Primary attendee link: https://mdb.link/riv-2026-badge, as linked by https://lan
 
 | Reference questions | Slides | Concepts |
 |---|---|---|
-| 1 | 6–7, 21 | Reasoning, tools, memory |
-| 2 | 8, 21 | Adaptive multi-step tasks versus fixed validation |
-| 3 | 9, 21 | Plan tasks, data, and tools |
-| 4 | 7, 9, 12, 21 | Tools as callable external-interaction functions |
-| 5 | 9, 13, 17, 21 | APIs, database queries, and vector retrieval |
-| 6 | 6–7, 12, 21 | LLM selects actions; code executes |
-| 7 | 7, 12, 21 | Cyclical graph and tool-result loop |
-| 8 | 14, 17, 20–21 | Cross-thread personalization, not retraining |
-| 9 | 14–15, 21 | Earlier discussion within a session |
-| 10 | 14–15, 21 | Ordered session turns and thread-keyed checkpoints |
+| 1 | 6–7, 20 | Reasoning, tools, memory |
+| 2 | 8, 20 | Adaptive multi-step tasks versus fixed validation |
+| 3 | 9, 20 | Plan tasks, data, and tools |
+| 4 | 7, 9, 12, 20 | Tools as callable external-interaction functions |
+| 5 | 9, 13, 16–17, 20 | APIs, database queries, and vector retrieval |
+| 6 | 6–7, 12, 20 | LLM selects actions; code executes |
+| 7 | 7, 12, 20 | Cyclical graph and tool-result loop |
+| 8 | 14, 16–17, 19–20 | Cross-thread personalization, not retraining |
+| 9 | 14–15, 20 | Earlier discussion within a session |
+| 10 | 14–15, 20 | Ordered session turns and thread-keyed checkpoints |
 
 Teach concepts rather than reproducing assessment questions or an answer key. Attendance alone does not guarantee completion or a pass.
 
@@ -86,11 +87,11 @@ Teach concepts rather than reproducing assessment questions or an answer key. At
 - Slide 7 contains only the title “An agent is an LLM with tools and memory” and a native SVG diagram, following the supplied input/LLM/action/result reference. Tools and memory connect to the LLM, results loop back, and the LLM can end. This conceptual diagram shows target capabilities, not the exact LangGraph node layout or starting graph. Slides 10 and 12 contrast parametric knowledge with live evidence. Wrong answers are possible, not guaranteed; search results also require verification.
 - Short-term memory describes thread scope, not storage lifetime. MongoDBSaver restores graph state using `thread_id`, not a custom messages-table query.
 - `start` and Step 1 keep conversation headers and MemorySaver messages in process memory, with no MongoDB conversation writes or reads. Browser refresh keeps them; server restart clears both. Step 2 introduces MongoDB conversation headers and MongoDBSaver.
-- Slide 19 explains insert, skip, and supersede without code or a numbered checkpoint. The local live build at `step-4` still uses insert-only persistence. The completed app's recent-write checks and LLM relation comparison remain available in `step-5` and `final` for follow-up; similarity is not proof of contradiction, and lineage updates are not atomic.
-- Slide 20 proves persistence, fresh-thread personalization, and owner isolation, not live supersession. Reuse the evidence already demonstrated instead of adding requests.
-- Published `step-5` and `final` match reference commit `ac5693e`. Current `main` has later access-policy and deck changes; present its hosted slides independently of local checkpoint switches.
+- Slide 18 explains insert, skip, and supersede without a numbered checkpoint. Step 3 uses insert-only persistence. Final contains recent-write checks and relation comparison; similarity is not proof of contradiction, and lineage updates are not atomic.
+- Slide 19 proves persistence, fresh-thread personalization, and owner isolation, not live supersession. Reuse evidence instead of adding requests.
+- The rebuilt bookends and three lessons share the deck, dependencies, access policy, and safeguards. Final matches the reference main tree. Present hosted slides independently of local app restarts.
 - Slide 8 identifies three conditions for agent use: an unstructured complex task, verifiable feedback, and tolerance for cost and latency. Feedback and permissions still require trusted application code.
-- Slide 17 explains how profile queries and Vector Search turn stored facts into prompt context before the implementation on slide 18. Profile retrieval can work before vector indexing catches up. Persistence alone does not demonstrate semantic recall, and retrieving context does not retrain the model.
+- Slides 16–17 keep extraction and retrieval conceptually distinct while demonstrating them in one checkpoint. Profile queries can work before vector indexing catches up. Persistence alone does not demonstrate semantic recall, and prompt context does not retrain the model. The implementation snippet illustrates actual function touchpoints, not a standalone program.
 
 ## Verify a deck change
 
