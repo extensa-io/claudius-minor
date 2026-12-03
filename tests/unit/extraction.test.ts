@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/lib/env", () => ({ requiredEnv: () => "test-extraction-profile" }));
 vi.mock("@/lib/model", () => ({ buildChatModel: mocks.build }));
 
-const extractionEnabled = true;
+const extractionEnabled = false;
 
 beforeEach(() => {
   vi.clearAllMocks();

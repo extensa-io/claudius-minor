@@ -24,7 +24,7 @@ vi.mock("@/lib/model", () => ({
     invoke: mocks.invoke,
   }),
 }));
-const toolsEnabled = true;
+const toolsEnabled = false;
 
 beforeEach(() => {
   vi.clearAllMocks();

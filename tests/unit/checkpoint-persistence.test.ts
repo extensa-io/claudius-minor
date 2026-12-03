@@ -12,8 +12,8 @@ vi.mock("@/lib/memory-relation", () => ({
   classifyMemoryRelation: mocks.classify,
 }));
 
-const persistenceEnabled = true;
-const maintenanceEnabled = true;
+const persistenceEnabled = false;
+const maintenanceEnabled = false;
 const owner = new ObjectId();
 const thread = new ObjectId();
 const candidate = {
