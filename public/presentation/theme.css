@@ -601,10 +601,10 @@ body {
 
 .reveal .skill-badge {
   position: absolute;
-  left: 105px;
-  top: 150px;
-  width: 330px;
-  height: 332px;
+  left: 150px;
+  top: 185px;
+  width: 240px;
+  height: 242px;
   max-width: none;
   max-height: none;
   margin: 0;
@@ -613,17 +613,17 @@ body {
 
 .reveal .qr-link {
   position: absolute;
-  left: 594px;
-  top: 360px;
-  width: 180px;
+  left: 660px;
+  top: 220px;
+  width: 300px;
   display: block;
   text-decoration: none;
 }
 
 .reveal .qr-link img {
   display: block;
-  width: 180px;
-  height: 180px;
+  width: 300px;
+  height: 300px;
   max-width: none;
   max-height: none;
   margin: 0;
@@ -634,14 +634,15 @@ body {
 
 .reveal .badge-url {
   position: absolute;
-  left: 798px;
-  top: 375px;
-  width: 228px;
+  left: 594px;
+  top: 530px;
+  width: 432px;
   font-family: var(--mono);
-  font-size: 20px;
+  font-size: 28px;
   font-weight: 600;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-align: center;
   color: #6b1a86;
 }
 

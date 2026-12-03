@@ -5,6 +5,7 @@ import { DefaultChatTransport, type UIMessage } from "ai";
 import { useCallback, useEffect, useState } from "react";
 import { MessageMarkdown } from "@/app/components/message-markdown";
 import { DEMO_STAGE } from "@/lib/demo-stage";
+import { submitMessageOnEnter } from "@/lib/chat-input";
 
 const REPO_URL = "https://github.com/extensa-io/claudius-minor";
 const siteTitle = (
@@ -470,6 +471,7 @@ function ChatApp({
             disabled={busy || resetOpen}
             value={input}
             onChange={(event) => setInput(event.target.value)}
+            onKeyDown={submitMessageOnEnter}
             placeholder="Ask Claudius Minor something..."
           />
           <button disabled={!userId || busy || resetOpen}>Send</button>

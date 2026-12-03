@@ -4,6 +4,31 @@ This runbook covers three live changes: web-search tools, durable conversations,
 
 For deck controls, visuals, PDF export, and badge coverage, see [PRESENTATION-GUIDE.md](PRESENTATION-GUIDE.md).
 
+## Day-of readiness
+
+Before using the schedule on stage:
+
+- Confirm the hosted deck has **22 slides**, three numbered implementation steps, the MongoDB footer, and **BUILD AGENTS WITH MONGODB** on both badge slides. A 23-slide deck is the previous version and does not match this schedule.
+- Confirm the published sequence is `start → step-1 → step-2 → step-3 → final`. A local rebuild does not publish branches or tags. **Do not fetch the old remote tags over the rebuilt local sequence.**
+- Prepare the live worktree before presenting. Rebuilding tags does not move its detached HEAD or update its dependencies and `.env`.
+- Verify the access code or inclusive UTC bypass expiration, Bedrock credentials, Atlas network access, and one complete rehearsal from the venue network. Keep the PDF backup available.
+
+To reuse the existing live worktree, stop its server and inspect `git status --short`. Preserve any wanted edits first. If its only tracked edit is generated `next-env.d.ts`, preserve that file with:
+
+```bash
+git stash push -m "Preserve generated types before presentation" -- next-env.d.ts
+```
+
+Once the local tags are verified and edits are safely preserved, from the live worktree:
+
+```bash
+git switch --detach start
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Verify that the app displays `start · No tools · transient chat`. Keep `.env` private and confirm it uses Bedrock settings. Do not remove or force-switch the worktree simply to prepare it.
+
 ## Environments and resources
 
 | Environment | Purpose |

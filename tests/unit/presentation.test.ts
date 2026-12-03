@@ -26,7 +26,7 @@ describe("AWS re:Invent 2026 presentation", () => {
     expect(slides.map(heading)).toEqual([
       "BUILD YOUR OWN PERSONAL CHATBOT ASSISTANT",
       "HELLO, I’M NÉSTOR",
-      "EARN YOUR BUILD AGENTS WITH MONGODB SKILL BADGE",
+      "BUILD AGENTS WITH MONGODB",
       "GET ALL THE SESSION RESOURCES",
       "WHAT WE’RE BUILDING TODAY",
       "THREE PARTS OF AN AI AGENT",
@@ -44,7 +44,7 @@ describe("AWS re:Invent 2026 presentation", () => {
       "MEMORIES NEED MAINTENANCE",
       "PROVE IT FROM THE USER’S POINT OF VIEW",
       "TAKE THESE CONCEPTS WITH YOU",
-      "EARN YOUR BUILD AGENTS WITH MONGODB SKILL BADGE",
+      "BUILD AGENTS WITH MONGODB",
       "THANK YOU",
     ]);
     expect(slides[2]).toBe(slides.at(-2));
