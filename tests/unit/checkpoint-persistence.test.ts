@@ -12,7 +12,7 @@ vi.mock("@/lib/memory-relation", () => ({
   classifyMemoryRelation: mocks.classify,
 }));
 
-const persistenceEnabled = false;
+const persistenceEnabled = true;
 const maintenanceEnabled = false;
 const owner = new ObjectId();
 const thread = new ObjectId();

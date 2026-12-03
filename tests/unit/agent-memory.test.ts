@@ -21,7 +21,7 @@ vi.mock("@/lib/checkpointer", () => ({
 }));
 vi.mock("@/lib/db", () => ({ collections: { memories: mocks.memories } }));
 
-const recallEnabled = false;
+const recallEnabled = true;
 const owner = new ObjectId();
 const memory = {
   _id: new ObjectId(),
